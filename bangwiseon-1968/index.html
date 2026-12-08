@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방위선 1968</title>
+<meta name="claude:search" content="방위선 1968은 1960년대 재래식 잠수함의 표적기동분석(TMA)을 배우는 시뮬레이터 게임이다. 수동 소나가 주는 방위만으로 표적의 거리, 침로, 속력을 풀어야 하며, 자함을 변침해 거리를 풀 수 있게 만들고 점 쌓기 잔차를 0에 세운 뒤 직주 어뢰를 쏜다. 연청색 기동판 용지 위에 방위선과 해석 항적을 그리는 화면이며, 잠수함 시뮬레이터, 방위 전용 추적, bearings-only TMA trainer로도 부를 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* 배치: 머리띠 · 기동판(해도)과 점 쌓기 · 아래 조작반(조함/해석/발사/교범). 넓은 화면은 조작반이 오른쪽. */
+:root {
+  color-scheme: light;
+  --board: #e9eef2;     /* 기동판 용지 */
+  --sheet: #f6f7f5;
+  --ink: #16202a;
+  --ink2: #566472;
+  --grid: #b3c2cf;
+  --rule: #25323f;
+  --sol: #c0322c;       /* 해석(붉은 연필) */
+  --truth: #23794d;     /* 실제 · 어뢰 */
+  --leg2: #1f5f95;      /* 두 번째 다리 */
+  --warn: #a96a0c;
+  --f-title: "Nanum Myeongjo", "Batang", Georgia, serif;
+  --f-body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--sheet); color: var(--ink); font-family: var(--f-body); font-size: 14px; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--leg2); outline-offset: 1px; }
+#app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+#top { display: flex; gap: 10px; justify-content: space-between; align-items: stretch; padding: 8px 12px; border-bottom: 2px solid var(--rule); }
+#brand { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+#brand h1 { margin: 0; font-family: var(--f-title); font-size: 19px; letter-spacing: .05em; white-space: nowrap; }
+#brand .sub { font-size: 11px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#right { display: flex; gap: 8px; flex: none; }
+#clock { background: var(--ink); color: var(--sheet); padding: 2px 10px; font-family: var(--f-num); font-size: 22px; font-weight: 600; display: flex; align-items: center; font-variant-numeric: tabular-nums; }
+.seg { display: flex; }
+.seg button { min-width: 38px; min-height: 40px; padding: 0 8px; background: var(--sheet); border: 1px solid var(--rule); margin-left: -1px; font-family: var(--f-num); font-size: 12px; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+#main { display: grid; grid-template-columns: minmax(0, 1fr) 104px; min-height: 0; border-bottom: 2px solid var(--rule); }
+#plotwrap, #dotwrap { position: relative; min-height: 0; background: var(--board); }
+#dotwrap { border-left: 2px solid var(--rule); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#zoom { position: absolute; right: 8px; bottom: 8px; }
+#zoom button { min-width: 36px; min-height: 36px; }
+.cap { position: absolute; left: 8px; top: 6px; font-size: 10px; letter-spacing: .14em; color: var(--ink2); pointer-events: none; }
+#panel { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; }
+#status { background: var(--ink); color: var(--sheet); padding: 6px 12px; font-family: var(--f-num); font-size: 12px; display: flex; flex-wrap: wrap; gap: 2px 14px; font-variant-numeric: tabular-nums; }
+#status .w { color: #ffc46b; }
+#tabs { display: flex; border-bottom: 1px solid var(--rule); }
+#tabs button { flex: 1; min-height: 40px; border: 0; border-right: 1px solid var(--grid); background: #e6e9e6; font-size: 13px; }
+#tabs button[aria-selected="true"] { background: var(--sheet); font-weight: 700; box-shadow: inset 0 -3px 0 var(--ink); }
+#pages { min-height: 0; overflow-y: auto; }
+.page { display: none; padding: 12px; }
+.page.on { display: block; }
+.lab { font-size: 10px; letter-spacing: .14em; color: var(--ink2); margin: 0 0 4px; }
+.big { font-family: var(--f-num); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.big small { font-size: 12px; font-weight: 400; color: var(--ink2); }
+.blk { margin-bottom: 14px; }
+.note { font-size: 12px; color: var(--ink2); line-height: 1.55; margin: 6px 0 0; }
+.note.w { color: var(--warn); }
+.sl { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px; align-items: center; }
+.sl button { min-height: 40px; border: 1px solid var(--rule); background: var(--sheet); font-family: var(--f-num); }
+.sl input { width: 100%; min-width: 0; accent-color: var(--sol); height: 32px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; }
+.box { border: 1px solid var(--rule); padding: 9px 10px; margin-bottom: 12px; background: #fff; }
+.box table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.box td, .box th { padding: 3px 4px; text-align: right; font-family: var(--f-num); font-variant-numeric: tabular-nums; border-bottom: 1px solid #dde3e8; }
+.box th { font-family: var(--f-body); font-weight: 500; font-size: 10px; color: var(--ink2); }
+.box td:first-child, .box th:first-child { text-align: left; font-family: var(--f-body); }
+#fire { width: 100%; min-height: 52px; background: var(--sol); color: #fff; border: 0; font-size: 16px; font-weight: 700; letter-spacing: .1em; }
+#fire:disabled { background: #c9cfd4; color: #6d7882; cursor: default; }
+.chk { display: flex; gap: 8px; align-items: center; font-size: 13px; min-height: 40px; }
+.chk input { width: 20px; height: 20px; accent-color: var(--truth); }
+.man h3 { font-family: var(--f-title); font-size: 15px; margin: 14px 0 4px; }
+.man h3:first-child { margin-top: 0; }
+.man p { margin: 4px 0; line-height: 1.65; max-width: 62ch; }
+.man code { font-family: var(--f-num); background: #e6ebef; padding: 1px 5px; font-size: 12px; }
+#modal { position: fixed; inset: 0; background: rgba(22, 32, 42, .55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+#modal.open { display: flex; }
+#card { background: var(--sheet); border: 2px solid var(--rule); width: min(560px, 100%); max-height: 100%; overflow-y: auto; padding: 18px; box-shadow: 6px 6px 0 rgba(22, 32, 42, .35); }
+#card h2 { margin: 0 0 2px; font-family: var(--f-title); font-size: 22px; text-wrap: balance; }
+#card .date { font-family: var(--f-num); font-size: 11px; color: var(--ink2); letter-spacing: .06em; margin-bottom: 10px; }
+#card p, #card li { line-height: 1.65; max-width: 62ch; }
+#card p { margin: 8px 0; }
+#card ul { padding-left: 20px; margin: 8px 0; }
+.acts { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.acts button { flex: 1 1 130px; min-height: 44px; border: 1px solid var(--rule); background: var(--sheet); font-size: 14px; }
+.acts button.main { background: var(--ink); color: var(--sheet); font-weight: 700; }
+.msel { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.msel button { min-height: 36px; padding: 0 10px; border: 1px solid var(--grid); background: transparent; font-size: 12px; }
+.msel button[aria-current="true"] { border-color: var(--rule); font-weight: 700; }
+.stamp { float: right; width: 72px; height: 72px; border: 3px double var(--sol); border-radius: 50%; color: var(--sol); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--f-title); transform: rotate(-8deg); margin: 0 0 6px 10px; }
+#valwrap { position: relative; height: 110px; background: var(--board); cursor: pointer; }
+.stamp b { font-size: 26px; line-height: 1; } .stamp span { font-size: 9px; letter-spacing: .08em; }
+#resbtn { display: none; min-height: 40px; padding: 0 10px; border: 1px solid var(--rule); background: var(--sol); color: #fff; font-size: 12px; }
+#resbtn.show { display: block; }
+@media (min-width: 900px) {
+  #app { grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto minmax(0, 1fr); }
+  #top { grid-column: 1 / -1; }
+  #main { grid-template-columns: minmax(0, 1fr) 190px; border-bottom: 0; border-right: 2px solid var(--rule); }
+}
+@media (max-width: 420px) { #brand h1 { font-size: 16px; } #clock { font-size: 18px; padding: 2px 6px; } .seg button { min-width: 32px; padding: 0 4px; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div id="brand"><h1>방위선 1968</h1><div class="sub" id="sub">표적기동분석 훈련</div></div>
+    <div id="right">
+      <button id="resbtn">결과</button>
+      <div id="clock">00:00</div>
+      <div class="seg" id="speed" role="group" aria-label="시간 빠르기">
+        <button id="sp0" data-sp="0" aria-pressed="false" aria-label="멈춤">❙❙</button>
+        <button id="sp1" data-sp="1" aria-pressed="true">1×</button>
+        <button id="sp4" data-sp="4" aria-pressed="false">4×</button>
+        <button id="sp12" data-sp="12" aria-pressed="false">12×</button>
+      </div>
+    </div>
+  </header>
+  <section id="main">
+    <div id="plotwrap"><canvas id="plot" aria-label="기동판"></canvas><div class="cap">기동판 · 북쪽이 위</div>
+      <div class="seg" id="zoom"><button id="zout" aria-label="축소">−</button><button id="zin" aria-label="확대">＋</button></div></div>
+    <div id="dotwrap"><canvas id="dots" aria-label="점 쌓기"></canvas><div class="cap">점 쌓기</div></div>
+  </section>
+  <section id="panel">
+    <div id="status"></div>
+    <div id="tabs" role="tablist">
+      <button role="tab" id="tb-con" data-tab="con" aria-selected="true">조함</button>
+      <button role="tab" id="tb-sol" data-tab="sol" aria-selected="false">해석</button>
+      <button role="tab" id="tb-fire" data-tab="fire" aria-selected="false">발사</button>
+      <button role="tab" id="tb-man" data-tab="man" aria-selected="false">교범</button>
+    </div>
+    <div id="pages">
+      <div class="page on" id="pg-con">
+        <div class="blk"><p class="lab">침로</p><div class="big" id="crsRead"></div>
+          <div class="seg" style="margin-top:6px"><button data-crs="-30">◀ 30°</button><button data-crs="-10">◀ 10°</button><button data-crs="10">10° ▶</button><button data-crs="30">30° ▶</button></div></div>
+        <div class="blk"><p class="lab">속력 (노트)</p>
+          <div class="seg" id="spdseg"><button data-spd="3">3</button><button data-spd="4">4</button><button data-spd="6">6</button><button data-spd="9">9</button><button data-spd="12">12</button></div>
+          <p class="note" id="noiseNote"></p></div>
+        <p class="note">변침하면 새 다리가 시작됩니다. 표적을 향한 시선을 가로지르는 쪽으로 크게 꺾을수록 거리가 잘 풀립니다.</p>
+      </div>
+      <div class="page" id="pg-sol">
+        <div class="blk"><div class="head"><p class="lab">초기 거리 (첫 방위선 위)</p><span class="big" id="rRead"></span></div>
+          <div class="sl"><button data-adj="R:-100">−</button><input type="range" id="inR" min="1000" max="18000" step="50"><button data-adj="R:100">＋</button></div></div>
+        <div class="blk"><div class="head"><p class="lab">표적 침로</p><span class="big" id="cRead"></span></div>
+          <div class="sl"><button data-adj="crs:-1">−</button><input type="range" id="inC" min="0" max="359" step="1"><button data-adj="crs:1">＋</button></div></div>
+        <div class="blk"><div class="head"><p class="lab">표적 속력</p><span class="big" id="sRead"></span></div>
+          <div class="sl"><button data-adj="spd:-0.5">−</button><input type="range" id="inS" min="0" max="24" step="0.5"><button data-adj="spd:0.5">＋</button></div></div>
+        <div class="box"><table><tbody>
+          <tr><td>잔차 RMS (점이 0에서 벗어난 정도)</td><td id="rms"></td></tr>
+          <tr><td>해석상 현재 거리</td><td id="rNow"></td></tr>
+</tbody></table></div>
+        <div class="box"><p class="lab">거리 골짜기 · 가정한 거리마다 가장 잘 맞춘 잔차</p><div id="valwrap"><canvas id="valley" aria-label="거리 골짜기"></canvas></div><p class="note" id="valNote"></p></div>
+        <div class="box" id="ekbox"></div>
+        <label class="chk" for="cheat"><input type="checkbox" id="cheat"> 실제 표적 보기 (훈련 표시, 성적은 「훈련」)</label>
+      </div>
+      <div class="page" id="pg-fire">
+        <div class="box"><table><tbody>
+          <tr><td>어뢰 침로 (요격 방위)</td><td id="fBrg"></td></tr>
+          <tr><td>앞지름각 (현재 방위 대비)</td><td id="fLead"></td></tr>
+          <tr><td>주행 거리</td><td id="fRun"></td></tr>
+          <tr><td>주행 시간</td><td id="fTime"></td></tr>
+          <tr><td>남은 어뢰</td><td id="fLeft"></td></tr></tbody></table></div>
+        <button id="fire">발사</button>
+        <p class="note" id="fNote"></p>
+        <p class="note">직주 어뢰, 45노트, 최대 주행 8km. 어뢰는 「해석」의 표적이 맞다고 믿고 미래 위치로 달립니다. 해석이 틀리면 빗나갑니다.</p>
+      </div>
+      <div class="page man" id="pg-man">
+        <h3>1. 수동 소나는 방향만 알려 준다</h3>
+        <p>소리를 듣기만 하는 수동 소나는 표적의 방위만 줍니다. 거리, 침로, 속력은 방위가 시간에 따라 변하는 모양에서 거꾸로 풀어야 합니다. 이 작업이 표적기동분석(TMA)입니다. 기동판에는 1분마다 방위선이 한 줄씩 그어집니다.</p>
+        <h3>2. 방위율</h3>
+        <p>방위가 변하는 빠르기는 <code>방위율 = (표적 횡속 − 자함 횡속) ÷ 거리</code> 입니다. 횡속은 속도 중에서 시선에 직각인 성분입니다. 가까운 표적일수록, 시선을 가로질러 빨리 움직일수록 방위가 빨리 돕니다.</p>
+        <h3>3. 한 다리로는 거리를 모른다</h3>
+        <p>자함이 침로와 속력을 그대로 두면, 가까이에서 느리게 가는 표적과 멀리서 빠르게 가는 표적이 똑같은 방위 기록을 남깁니다. 「해석」에서 거리를 아무렇게나 잡아도 침로와 속력을 맞추면 점이 곧게 서는 것을 직접 확인해 보십시오.</p>
+        <h3>4. 변침해서 거리를 구한다 (에클런드 거리)</h3>
+        <p>자함이 변침하면 자함 횡속이 바뀌고 방위율도 바뀝니다. 표적은 그대로이므로 두 다리의 차이에서 거리가 나옵니다.</p>
+        <p><code>거리 = (자함 횡속₁ − 자함 횡속₂) ÷ (방위율₂ − 방위율₁)</code></p>
+        <p>방위율은 다리 안에서도 계속 변하기 때문에 손으로 읽은 값으로 이 식을 풀면 수십 %씩 틀리기 쉽습니다. 그래서 식은 방향을 잡는 데 쓰고, 마무리는 모든 방위를 한꺼번에 맞추는 점 쌓기로 합니다. 「해석」의 거리 골짜기는 같은 원리를 모든 방위에 적용한 그림입니다. 횡속 차이가 클수록 골이 깊고 좁아집니다. 시선과 나란히 달리던 배가 시선을 가로지르게 꺾거나, 가로지르던 방향을 반대로 뒤집는 것이 좋은 변침입니다.</p>
+        <h3>5. 점 쌓기 읽는 법</h3>
+        <p>점 하나는 <code>관측 방위 − 해석이 예측한 방위</code> 입니다. 해석이 맞으면 점이 가운데 선 위에 곧게 쌓입니다. 한 다리 안에서 점이 한쪽으로 기울면 침로나 속력이 틀린 것이고, 다리가 바뀌는 곳에서 꺾이면 거리가 틀린 것입니다. 곧게 서다가 갑자기 휘기 시작하면 표적이 변침한 것입니다.</p>
+        <h3>6. 속력은 귀를 막는다</h3>
+        <p>자함이 빨리 달리면 물 흐르는 소리와 기계 소음으로 방위 오차가 커지고, 표적에게 들킬 거리도 늘어납니다. 함미 쪽 약 ±30°는 자기 추진기 소음에 가려 들리지 않습니다(기동판의 회색 부채꼴). 표적이 그 안에 들면 방위선이 끊깁니다.</p>
+        <h3>7. 어뢰 삼각형</h3>
+        <p>어뢰는 표적이 지금 있는 곳이 아니라, 어뢰가 닿을 때 표적이 있을 곳으로 쏩니다. 앞지름각은 <code>sin(앞지름각) = (표적 속력 ÷ 어뢰 속력) × sin(표적 진행 방향과 시선 사이 각)</code> 로 정해집니다. 가까이 갈수록 해석 오차가 덜 벌어집니다.</p>
+        <h3>8. 속력의 다른 단서</h3>
+        <p>음탐사는 추진기 회전수를 세어 속력을 어림합니다. 속력을 알면 풀어야 할 미지수가 하나 줄어듭니다. 임무 설명에 단서가 있으면 먼저 그 값으로 속력을 고정하십시오.</p>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="modal"><div id="card" role="dialog" aria-modal="true"></div></div>
+
+<script id="engine">
+/* ===== 모의 엔진 (화면과 무관). 좌표 m, x 동쪽 y 북쪽, 방위는 진북 기준 도. ===== */
+var Sim = (function () {
+  var KN = 0.5144, D2R = Math.PI / 180, TS = 45 * 0.5144, TMAX = 8000;
+  function norm(a) { a %= 360; return a < 0 ? a + 360 : a; }
+  function diff(a, b) { var d = norm(a - b); return d > 180 ? d - 360 : d; }
+  function brg(dx, dy) { return norm(Math.atan2(dx, dy) / D2R); }
+  function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var SC = [
+    { name: '첫 접촉', b: 40, R: 7000, crs: 250, spd: 8, noise: 0.7, detR: 1000, hint: 8,
+      brief: '수동 소나에 화물선 한 척이 잡혔습니다. 음탐사가 추진기 회전수를 세어 속력을 약 8노트로 어림했습니다. 속력을 8노트에 놓고 침로와 거리를 푸십시오.',
+      learn: '한 다리만으로는 거리가 정해지지 않습니다. 10분쯤 방위를 모은 뒤 크게 변침하고, 「해석」의 거리 골짜기에 골이 생기는지 보십시오.' },
+    { name: '속력 미상', b: 320, R: 7500, crs: 110, spd: 11, noise: 0.85, detR: 1000,
+      brief: '유조선으로 보이는 접촉입니다. 회전수를 세지 못해 속력 단서가 없습니다. 거리, 침로, 속력 셋을 모두 풀어야 합니다.',
+      learn: '먼저 변침으로 거리 골짜기를 만들어 거리를 고정하십시오. 거리가 정해지면 침로와 속력은 점 쌓기가 곧게 서는 값 하나뿐입니다.' },
+    { name: '호위함', b: 80, R: 11000, crs: 275, spd: 16, noise: 1.0, detR: 2500,
+      brief: '고속 추진기 소리, 군함입니다. 2.5km 안으로 들어가거나, 7.5km 안에서 9노트 이상으로 달리면 발각됩니다. 표적이 빨라 시간이 많지 않습니다.',
+      learn: '방위율이 큰 표적은 가깝거나 빠릅니다. 조용히, 그러나 변침은 과감하게 하십시오. 어뢰 사거리 8km를 잊지 마십시오.' },
+    { name: '지그재그', b: 10, R: 8000, crs: 200, spd: 10, noise: 0.85, detR: 1000, zig: { amp: 25, per: 360 },
+      brief: '전시 항해 중인 수송선입니다. 6분마다 침로를 좌우로 바꿉니다. 속력은 약 10노트로 보입니다.', hint: 10,
+      learn: '점이 곧게 서다가 휘기 시작하면 표적이 변침한 것입니다. 거리는 연속이므로 그대로 두고 침로만 다시 맞추십시오. 변침 직후 다음 변침 전에 쏘아야 합니다.' }
+  ];
+  function scenario(n, r) {
+    if (n <= SC.length) return SC[n - 1];
+    var b = Math.floor(r() * 360), R = 7000 + r() * 5000, spd = 7 + Math.floor(r() * 9), pass = 2000 + r() * 3000;
+    var crs = norm(b + 180 + (r() < 0.5 ? -1 : 1) * Math.asin(pass / R) / D2R);
+    var z = r() < 0.3;
+    return { name: '자유 초계', b: b, R: R, crs: Math.round(crs), spd: spd, noise: 0.9, detR: spd > 13 ? 2500 : 1000, zig: z ? { amp: 20, per: 420 } : null,
+      brief: '초계 구역에서 미상 접촉을 잡았습니다. 종류도 속력도 모릅니다. 배운 대로 푸십시오.', learn: '매번 다른 표적이 나옵니다.' };
+  }
+  function newMission(n, seed) {
+    var r = rng(n * 7919 + (seed || 1)), sc = scenario(n, rng(n * 31 + (n > SC.length ? (seed || 1) : 0)));
+    var M = { n: n, sc: sc, t: 0, r: r, own: { x: 0, y: 0, crs: 0, ord: 0, spd: 4, ordSpd: 4 },
+      tgt: { x: sc.R * Math.sin(sc.b * D2R), y: sc.R * Math.cos(sc.b * D2R), crs: sc.crs, spd: sc.spd, side: 1, zigT: sc.zig ? sc.zig.per / 2 : 0 },
+      track: [[0, 0]], ttrack: [], hist: [], marks: [], buf: [], leg: 0, steady: true, dirty: false, legs: [{ crs: 0, spd: 4 }],
+      sol: { R: 8000, crs: 180, spd: sc.hint || 10 }, torps: [], left: 3, fired: 0, status: 'run', reason: '', cheat: false, baffled: false, sigma: 0 };
+    M.ttrack.push([M.tgt.x, M.tgt.y]);
+    return M;
+  }
+  function gauss(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); }
+  function range(M) { return Math.hypot(M.tgt.x - M.own.x, M.tgt.y - M.own.y); }
+  function sigmaOf(M) { return 0.6 * M.sc.noise * (1 + Math.pow(Math.max(0, M.own.spd - 4) / 3, 2)) * (M.steady ? 1 : 1.5); }
+
+  function step(M) {
+    if (M.status !== 'run') return;
+    M.t++;
+    var o = M.own, g = M.tgt, d = diff(o.ord, o.crs), ds = o.ordSpd - o.spd;
+    o.crs = norm(o.crs + Math.max(-2, Math.min(2, d)));
+    o.spd += Math.max(-0.05, Math.min(0.05, ds));
+    o.x += Math.sin(o.crs * D2R) * o.spd * KN; o.y += Math.cos(o.crs * D2R) * o.spd * KN;
+    var steady = Math.abs(d) < 0.01 && Math.abs(ds) < 0.01;
+    if (steady && !M.steady) { M.leg++; M.legs.push({ crs: o.crs, spd: o.spd }); }
+    if (!steady) M.dirty = true;
+    M.steady = steady;
+    if (M.sc.zig && M.t >= g.zigT) { g.side = -g.side; g.crs = norm(M.sc.crs + g.side * M.sc.zig.amp); g.zigT += M.sc.zig.per; }
+    g.x += Math.sin(g.crs * D2R) * g.spd * KN; g.y += Math.cos(g.crs * D2R) * g.spd * KN;
+    M.hist.push([o.x, o.y, g.x, g.y]); if (M.hist.length > 60) M.hist.shift();
+    if (M.t % 20 === 0) { M.track.push([o.x, o.y]); M.ttrack.push([g.x, g.y]); }
+    // 소나
+    M.sigma = sigmaOf(M);
+    if (M.t % 10 === 0) {
+      var bt = brg(g.x - o.x, g.y - o.y);
+      M.baffled = Math.abs(diff(bt, o.crs)) > 150;
+      if (!M.baffled) M.buf.push(bt + gauss(M.r) * M.sigma);
+    }
+    if (M.t % 60 === 0) {
+      if (M.buf.length >= 3) {
+        var sx = 0, sy = 0; M.buf.forEach(function (b) { sx += Math.sin(b * D2R); sy += Math.cos(b * D2R); });
+        var h = M.hist[Math.max(0, M.hist.length - 26)];
+        M.marks.push({ t: M.t - 25, x: h[0], y: h[1], b: brg(sx, sy), leg: M.dirty ? -1 : M.leg, tx: h[2], ty: h[3] });
+      }
+      M.buf = []; M.dirty = !steady;
+    }
+    // 어뢰
+    M.torps.forEach(function (p) {
+      if (p.dead) return;
+      p.x += Math.sin(p.crs * D2R) * TS; p.y += Math.cos(p.crs * D2R) * TS; p.run += TS;
+      if (p.run > 300 && Math.hypot(p.x - g.x, p.y - g.y) < 80) { p.dead = true; p.hit = true; M.status = 'win'; }
+      else if (p.run > TMAX) p.dead = true;
+    });
+    if (M.status !== 'run') return;
+    var R = range(M);
+    if (R < M.sc.detR) { M.status = 'fail'; M.reason = '표적에 너무 가까이 붙어 발각되었습니다.'; }
+    else if (o.spd >= 8.5 && R < M.sc.detR * 3) { M.status = 'fail'; M.reason = '가까운 거리에서 고속으로 달려 소음으로 발각되었습니다.'; }
+    else if (M.t > 3300 || R > 22000) { M.status = 'fail'; M.reason = '표적이 멀어져 접촉을 잃었습니다.'; }
+    else if (M.left === 0 && M.torps.every(function (p) { return p.dead; })) { M.status = 'fail'; M.reason = '어뢰가 모두 빗나갔습니다.'; }
+  }
+  function solPos(M, t) {
+    var m = M.marks[0], s = M.sol; if (!m) return null;
+    var v = s.spd * KN, dt = t - m.t;
+    return { x: m.x + s.R * Math.sin(m.b * D2R) + v * Math.sin(s.crs * D2R) * dt, y: m.y + s.R * Math.cos(m.b * D2R) + v * Math.cos(s.crs * D2R) * dt };
+  }
+  function residuals(M) {
+    var out = [], ss = 0;
+    M.marks.forEach(function (m) { var p = solPos(M, m.t), e = diff(m.b, brg(p.x - m.x, p.y - m.y)); out.push({ t: m.t, e: e, leg: m.leg }); ss += e * e; });
+    return { list: out, rms: out.length ? Math.sqrt(ss / out.length) : 0 };
+  }
+  function legStats(M) { // 다리마다 평균 방위율(직선 맞춤)
+    var by = {}, out = [];
+    M.marks.forEach(function (m) { if (m.leg >= 0) (by[m.leg] = by[m.leg] || []).push(m); });
+    Object.keys(by).forEach(function (k) {
+      var a = by[k], n = a.length; if (n < 3) return;
+      var b0 = a[0].b, st = 0, sb = 0, stt = 0, stb = 0;
+      a.forEach(function (m) { var t = m.t - a[0].t, b = diff(m.b, b0); st += t; sb += b; stt += t * t; stb += t * b; });
+      var mid = a[Math.floor(n / 2)].b;
+      out.push({ id: +k, n: n, rate: (n * stb - st * sb) / (n * stt - st * st), crs: M.legs[k].crs, spd: M.legs[k].spd, cross: M.legs[k].spd * Math.sin((M.legs[k].crs - mid) * D2R) });
+    });
+    return out;
+  }
+  // 거리 골짜기: 초기 거리를 하나 가정할 때마다 방위 기록에 가장 잘 맞는 침로·속력을 찾고, 그때의 잔차를 돌려준다.
+  // 한 다리뿐이면 어느 거리든 잘 맞아 평평하고, 변침 뒤에는 실제 거리에서만 골이 생긴다.
+  function valley(M) {
+    var ms = M.marks, m0 = ms[0], out = [];
+    if (ms.length < 4) return out;
+    for (var R = 1000; R <= 18000; R += 250) {
+      var ax = m0.x + R * Math.sin(m0.b * D2R), ay = m0.y + R * Math.cos(m0.b * D2R), a11 = 0, a12 = 0, a22 = 0, b1 = 0, b2 = 0;
+      ms.forEach(function (m) {
+        var ux = Math.sin(m.b * D2R), uy = Math.cos(m.b * D2R), dt = m.t - m0.t, c1 = dt * uy, c2 = -dt * ux, rhs = -((ax - m.x) * uy - (ay - m.y) * ux);
+        a11 += c1 * c1; a12 += c1 * c2; a22 += c2 * c2; b1 += c1 * rhs; b2 += c2 * rhs;
+      });
+      var det = a11 * a22 - a12 * a12; if (Math.abs(det) < 1e-6) { out.push({ R: R, rms: 0 }); continue; }
+      var vx = (b1 * a22 - b2 * a12) / det, vy = (a11 * b2 - a12 * b1) / det, ss = 0;
+      ms.forEach(function (m) { var dt = m.t - m0.t, e = diff(m.b, brg(ax + vx * dt - m.x, ay + vy * dt - m.y)); ss += e * e; });
+      out.push({ R: R, rms: Math.sqrt(ss / ms.length), spd: Math.hypot(vx, vy) / KN });
+    }
+    return out;
+  }
+  function intercept(M) {
+    var p = solPos(M, M.t); if (!p) return null;
+    var px = p.x - M.own.x, py = p.y - M.own.y, v = M.sol.spd * KN, vx = v * Math.sin(M.sol.crs * D2R), vy = v * Math.cos(M.sol.crs * D2R);
+    var A = vx * vx + vy * vy - TS * TS, Bq = 2 * (px * vx + py * vy), C = px * px + py * py, disc = Bq * Bq - 4 * A * C;
+    if (disc < 0) return null;
+    var t = (-Bq - Math.sqrt(disc)) / (2 * A); if (t <= 0) t = (-Bq + Math.sqrt(disc)) / (2 * A); if (t <= 0) return null;
+    var c = brg(px + vx * t, py + vy * t), now = brg(px, py);
+    return { t: t, crs: c, run: TS * t, lead: diff(c, now), ok: TS * t <= TMAX, R: Math.sqrt(C) };
+  }
+  function fire(M) {
+    var i = intercept(M); if (!i || !i.ok || M.left <= 0 || M.status !== 'run') return false;
+    M.left--; M.fired++; M.torps.push({ x: M.own.x, y: M.own.y, x0: M.own.x, y0: M.own.y, crs: i.crs, run: 0, dead: false });
+    return true;
+  }
+  function truthSol(M) { // 실제 표적을 해석 변수로 옮긴 값 (검증·결과용)
+    var m = M.marks[0]; if (!m) return null;
+    return { R: Math.hypot(m.tx - m.x, m.ty - m.y), crs: M.tgt.crs, spd: M.tgt.spd };
+  }
+  return { SC: SC, KN: KN, D2R: D2R, TMAX: TMAX, norm: norm, diff: diff, brg: brg, newMission: newMission, step: step, range: range, solPos: solPos, residuals: residuals, legStats: legStats, valley: valley, intercept: intercept, fire: fire, truthSol: truthSol };
+})();
+if (typeof module !== 'undefined') module.exports = Sim;
+</script>
+
+<script>
+/* ===== 화면 ===== */
+(function () {
+  var S = Sim, D2R = S.D2R, $ = function (id) { return document.getElementById(id); };
+  var KEY = 'bangwiseon1968.v1', G = { max: 1, cur: 1, best: {} };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.max) G = sv; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} }
+  var M = null, speed = 0, span = 16000, shown = false, lastSpeed = 1;
+  function p3(a) { a = Math.round(S.norm(a)) % 360; return (a < 100 ? a < 10 ? '00' : '0' : '') + a + '°'; }
+  function km(m) { return (m / 1000).toFixed(1) + ' km'; }
+  function mmss(t) { var m = Math.floor(t / 60), s = Math.floor(t % 60); return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  function sgn(v, d) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d); }
+
+  /* ---- 기동판 ---- */
+  function sizeCanvas(cv) {
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return { c: c, w: w, h: h };
+  }
+  function drawPlot() {
+    var q = sizeCanvas($('plot')), c = q.c, w = q.w, h = q.h; if (!w || !h) return;
+    var sc = Math.min(w, h) / span, o = M.own;
+    var X = function (x) { return w / 2 + (x - o.x) * sc; }, Y = function (y) { return h / 2 - (y - o.y) * sc; };
+    c.fillStyle = '#e9eef2'; c.fillRect(0, 0, w, h);
+    var gs = span > 20000 ? 2000 : 1000, x0 = Math.floor((o.x - w / 2 / sc) / gs) * gs, y0 = Math.floor((o.y - h / 2 / sc) / gs) * gs, v;
+    c.lineWidth = 1;
+    for (v = x0; X(v) < w; v += gs) { c.strokeStyle = v % 5000 === 0 ? '#8fa3b4' : '#c5d1db'; c.beginPath(); c.moveTo(Math.round(X(v)) + .5, 0); c.lineTo(Math.round(X(v)) + .5, h); c.stroke(); }
+    for (v = y0; Y(v) > 0; v += gs) { c.strokeStyle = v % 5000 === 0 ? '#8fa3b4' : '#c5d1db'; c.beginPath(); c.moveTo(0, Math.round(Y(v)) + .5); c.lineTo(w, Math.round(Y(v)) + .5); c.stroke(); }
+    // 축척
+    c.strokeStyle = '#16202a'; c.lineWidth = 2; c.beginPath(); c.moveTo(10, h - 14); c.lineTo(10 + gs * sc, h - 14); c.stroke();
+    c.fillStyle = '#16202a'; c.font = '10px "IBM Plex Mono", monospace'; c.textAlign = 'left'; c.fillText(gs / 1000 + ' km', 10, h - 20);
+    // 함미 사각
+    c.fillStyle = 'rgba(86,100,114,.16)'; c.beginPath(); c.moveTo(X(o.x), Y(o.y));
+    c.arc(X(o.x), Y(o.y), 1400 * sc, (o.crs + 150 - 90) * D2R, (o.crs + 210 - 90) * D2R); c.closePath(); c.fill();
+    // 방위선
+    M.marks.forEach(function (m) {
+      c.strokeStyle = m.leg < 0 ? 'rgba(86,100,114,.35)' : m.leg % 2 ? 'rgba(31,95,149,.5)' : 'rgba(22,32,42,.42)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(X(m.x), Y(m.y)); c.lineTo(X(m.x + 30000 * Math.sin(m.b * D2R)), Y(m.y + 30000 * Math.cos(m.b * D2R))); c.stroke();
+    });
+    // 자함 항적
+    c.strokeStyle = '#16202a'; c.lineWidth = 2; c.beginPath();
+    M.track.forEach(function (p, i) { i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])); }); c.lineTo(X(o.x), Y(o.y)); c.stroke();
+    // 실제 표적 (훈련 표시 또는 종료 후)
+    if (M.cheat || M.status !== 'run') {
+      c.strokeStyle = '#23794d'; c.lineWidth = 2; c.beginPath();
+      M.ttrack.forEach(function (p, i) { i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])); }); c.lineTo(X(M.tgt.x), Y(M.tgt.y)); c.stroke();
+      c.fillStyle = '#23794d'; c.fillRect(X(M.tgt.x) - 5, Y(M.tgt.y) - 5, 10, 10);
+      c.font = '11px "IBM Plex Sans KR", sans-serif'; c.fillText('실제', X(M.tgt.x) + 8, Y(M.tgt.y) + 4);
+    }
+    // 해석 항적
+    if (M.marks.length) {
+      var a = S.solPos(M, M.marks[0].t), b = S.solPos(M, M.t), f = S.solPos(M, M.t + 300);
+      c.strokeStyle = '#c0322c'; c.lineWidth = 2; c.beginPath(); c.moveTo(X(a.x), Y(a.y)); c.lineTo(X(b.x), Y(b.y)); c.stroke();
+      c.setLineDash([5, 4]); c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(b.x), Y(b.y)); c.lineTo(X(f.x), Y(f.y)); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#c0322c';
+      M.marks.forEach(function (m) { var p = S.solPos(M, m.t); c.beginPath(); c.arc(X(p.x), Y(p.y), 2.2, 0, 7); c.fill(); });
+      c.beginPath(); c.arc(X(b.x), Y(b.y), 6, 0, 7); c.fillStyle = '#e9eef2'; c.fill(); c.strokeStyle = '#c0322c'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#c0322c'; c.font = '11px "IBM Plex Sans KR", sans-serif'; c.textAlign = 'left'; c.fillText('해석', X(b.x) + 9, Y(b.y) - 6);
+    }
+    // 어뢰
+    M.torps.forEach(function (p) {
+      c.strokeStyle = p.hit ? '#c0322c' : 'rgba(35,121,77,.8)'; c.lineWidth = 1.5; c.setLineDash([2, 3]);
+      c.beginPath(); c.moveTo(X(p.x0), Y(p.y0)); c.lineTo(X(p.x), Y(p.y)); c.stroke(); c.setLineDash([]);
+      c.fillStyle = '#23794d'; c.beginPath(); c.arc(X(p.x), Y(p.y), 3, 0, 7); c.fill();
+    });
+    // 자함
+    c.save(); c.translate(X(o.x), Y(o.y)); c.rotate(o.crs * D2R);
+    c.fillStyle = '#16202a'; c.beginPath(); c.moveTo(0, -10); c.lineTo(5.5, 7); c.lineTo(-5.5, 7); c.closePath(); c.fill(); c.restore();
+  }
+  function drawDots() {
+    var q = sizeCanvas($('dots')), c = q.c, w = q.w, h = q.h; if (!w || !h) return;
+    c.fillStyle = '#e9eef2'; c.fillRect(0, 0, w, h);
+    var T = 40, B = 10, R = 6, cx = w / 2, half = w / 2 - 8, sx = half / R, ph = h - T - B, k;
+    c.font = '9px "IBM Plex Mono", monospace'; c.textAlign = 'center';
+    for (k = -R; k <= R; k += 2) { c.strokeStyle = k ? '#c5d1db' : '#16202a'; c.lineWidth = k ? 1 : 1.4; c.beginPath(); c.moveTo(Math.round(cx + k * sx) + .5, T); c.lineTo(Math.round(cx + k * sx) + .5, h - B); c.stroke(); }
+    c.fillStyle = '#566472'; c.fillText('−' + R + '°', cx - half + 8, T - 4); c.fillText('0', cx, T - 4); c.fillText('+' + R + '°', cx + half - 8, T - 4);
+    var rs = S.residuals(M).list; if (!rs.length) return;
+    var t0 = rs[0].t, t1 = Math.max(M.t, t0 + 600), prev = rs[0].leg;
+    rs.forEach(function (r) {
+      var y = T + (r.t - t0) / (t1 - t0) * ph, e = Math.max(-R, Math.min(R, r.e)), x = cx + e * sx, out = Math.abs(r.e) > R;
+      if (r.leg >= 0 && r.leg !== prev) { c.strokeStyle = '#566472'; c.setLineDash([3, 3]); c.lineWidth = 1; c.beginPath(); c.moveTo(4, y - 3); c.lineTo(w - 4, y - 3); c.stroke(); c.setLineDash([]); }
+      if (r.leg >= 0) prev = r.leg;
+      c.beginPath(); c.arc(x, y, out ? 2.5 : 3.2, 0, 7);
+      c.fillStyle = r.leg < 0 ? '#9aa7b3' : r.leg % 2 ? '#1f5f95' : '#16202a';
+      if (out) { c.strokeStyle = '#c0322c'; c.lineWidth = 1.5; c.stroke(); } else c.fill();
+    });
+  }
+
+  var valCache = { n: -1, v: [] };
+  function drawValley(nLegs) {
+    var q = sizeCanvas($('valley')), c = q.c, w = q.w, h = q.h; if (!w || !h) return;
+    if (valCache.n !== M.marks.length || valCache.m !== M) valCache = { n: M.marks.length, m: M, v: S.valley(M) };
+    var v = valCache.v, Lm = 26, T = 6, B = 16, pw = w - Lm - 6, ph = h - T - B, top = 3, k;
+    var X = function (R) { return Lm + (R - 1000) / 17000 * pw; }, Y = function (e) { return T + ph - Math.min(top, e) / top * ph; };
+    c.fillStyle = '#e9eef2'; c.fillRect(0, 0, w, h);
+    c.font = '9px "IBM Plex Mono", monospace'; c.fillStyle = '#566472'; c.lineWidth = 1;
+    for (k = 2; k <= 18; k += 2) { c.strokeStyle = '#c5d1db'; c.beginPath(); c.moveTo(Math.round(X(k * 1000)) + .5, T); c.lineTo(Math.round(X(k * 1000)) + .5, T + ph); c.stroke(); c.textAlign = 'center'; c.fillText(k, X(k * 1000), h - 4); }
+    for (k = 0; k <= top; k++) { c.strokeStyle = k ? '#c5d1db' : '#16202a'; c.beginPath(); c.moveTo(Lm, Math.round(Y(k)) + .5); c.lineTo(Lm + pw, Math.round(Y(k)) + .5); c.stroke(); c.textAlign = 'right'; c.fillText(k + '°', Lm - 4, Y(k) + 3); }
+    if (v.length) { c.strokeStyle = '#16202a'; c.lineWidth = 2; c.beginPath(); v.forEach(function (p, i) { i ? c.lineTo(X(p.R), Y(p.rms)) : c.moveTo(X(p.R), Y(p.rms)); }); c.stroke(); }
+    c.strokeStyle = '#c0322c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X(M.sol.R), T); c.lineTo(X(M.sol.R), T + ph); c.stroke();
+    $('valNote').textContent = !v.length ? '방위 4점부터 그려집니다. 가로축은 초기 거리(km), 붉은 선이 지금 가정한 거리입니다.' : nLegs < 2 ? '선이 평평합니다. 어느 거리를 가정해도 침로와 속력만 맞추면 방위 기록이 설명된다는 뜻입니다. 변침하십시오.' : '골이 가장 깊은 곳이 방위 기록과 가장 잘 맞는 거리입니다. 그림을 누르면 그 거리로 옮깁니다. 침로와 속력은 직접 맞추십시오.';
+  }
+  $('valwrap').addEventListener('click', function (e) {
+    var b = this.getBoundingClientRect(), R = 1000 + (e.clientX - b.left - 26) / (b.width - 32) * 17000;
+    M.sol.R = Math.max(1000, Math.min(18000, Math.round(R / 50) * 50)); syncInputs(); refresh();
+  });
+
+  /* ---- 조작반 ---- */
+  function syncInputs() { $('inR').value = M.sol.R; $('inC').value = M.sol.crs; $('inS').value = M.sol.spd; }
+  function hud() {
+    var o = M.own, last = M.marks[M.marks.length - 1], L = S.legStats(M), cur = L.filter(function (l) { return l.id === M.leg; })[0];
+    $('clock').textContent = mmss(M.t);
+    $('status').innerHTML = '<span>방위 ' + (last ? p3(last.b) : '---°') + '</span><span>방위율 ' + (cur ? sgn(cur.rate * 60, 2) + '°/분' : '측정 중') + '</span><span>자함 ' + p3(o.crs) + ' ' + o.spd.toFixed(1) + 'kn</span><span>어뢰 ' + M.left + '</span>' +
+      (M.baffled ? '<span class="w">표적이 함미 사각에 있음</span>' : '') + (!M.steady ? '<span class="w">변침·변속 중</span>' : '');
+    $('crsRead').innerHTML = '지시 ' + p3(o.ord) + ' <small>현재 ' + p3(o.crs) + '</small>';
+    Array.prototype.forEach.call($('spdseg').children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.spd === o.ordSpd)); });
+    var n = $('noiseNote'); n.textContent = '지금 방위 오차 약 ±' + (M.sigma || 0).toFixed(1) + '° (한 번 들을 때). 4노트 이하가 가장 조용합니다.'; n.className = 'note' + (o.spd > 6.5 ? ' w' : '');
+    // 해석
+    $('rRead').textContent = km(M.sol.R); $('cRead').textContent = p3(M.sol.crs); $('sRead').innerHTML = M.sol.spd.toFixed(1) + ' <small>kn</small>';
+    var rs = S.residuals(M), it = S.intercept(M), L2 = L.slice(-2);
+    $('rms').textContent = M.marks.length ? rs.rms.toFixed(2) + '°' : '방위 없음';
+    $('rNow').textContent = it ? km(it.R) : (M.marks.length ? km(Math.hypot(S.solPos(M, M.t).x - o.x, S.solPos(M, M.t).y - o.y)) : '—');
+    var eh = '<p class="lab">다리별 방위율</p><table><thead><tr><th>다리</th><th>자함</th><th>자함 횡속</th><th>평균 방위율</th></tr></thead><tbody>';
+    L2.forEach(function (l) { eh += '<tr><td>' + (l.id + 1) + '번 (' + l.n + '점)</td><td>' + p3(l.crs) + ' ' + l.spd.toFixed(0) + 'kn</td><td>' + sgn(l.cross, 1) + 'kn</td><td>' + sgn(l.rate * 60, 2) + '°/분</td></tr>'; });
+    eh += '</tbody></table>';
+    var dO = L2.length === 2 ? Math.abs(L2[0].cross - L2[1].cross) : 0;
+    if (!L.length) eh += '<p class="note">방위가 3점 이상 쌓이면 방위율이 나옵니다.</p>';
+    else if (L.length < 2) eh += '<p class="note">다리가 하나뿐입니다. 변침으로 자함 횡속을 바꿔야 거리가 풀립니다.</p>';
+    else if (dO < 2) eh += '<p class="note w">두 다리의 횡속 차가 ' + dO.toFixed(1) + 'kn뿐입니다. 시선을 가로지르도록 더 크게 변침하면 골짜기가 깊어집니다.</p>';
+    else eh += '<p class="note">횡속 차 ' + dO.toFixed(1) + 'kn. 이 차이가 방위율을 바꾼 만큼이 거리 정보입니다 (교범 4).</p>';
+    if ($('ekbox').innerHTML !== eh) $('ekbox').innerHTML = eh;
+    drawValley(L.length);
+    // 발사
+    $('fBrg').textContent = it ? p3(it.crs) : '—'; $('fLead').textContent = it ? sgn(it.lead, 1) + '°' : '—';
+    $('fRun').textContent = it ? km(it.run) : '—'; $('fTime').textContent = it ? mmss(it.t) : '—'; $('fLeft').textContent = M.left + ' 발';
+    var can = !!it && it.ok && M.left > 0 && M.status === 'run'; $('fire').disabled = !can;
+    $('fNote').textContent = !M.marks.length ? '아직 방위가 없습니다.' : !it ? '이 해석으로는 어뢰가 표적을 따라잡지 못합니다.' : !it.ok ? '해석상 사거리 밖입니다 (주행 ' + km(it.run) + '). 더 접근하십시오.' : rs.rms > 1.5 ? '점 쌓기가 흩어져 있습니다. 해석을 더 다듬는 편이 좋습니다.' : S.legStats(M).length < 2 ? '아직 한 다리뿐이라 거리는 추측입니다.' : '발사 가능.';
+    $('fNote').className = 'note' + (can && rs.rms <= 1.5 && S.legStats(M).length >= 2 ? '' : ' w');
+  }
+  $('pg-con').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || M.status !== 'run') return;
+    if (b.dataset.crs) M.own.ord = S.norm(M.own.ord + (+b.dataset.crs));
+    if (b.dataset.spd) M.own.ordSpd = +b.dataset.spd;
+    hud();
+  });
+  $('pg-sol').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-adj]'); if (!b) return;
+    var a = b.dataset.adj.split(':'), k = a[0], d = +a[1];
+    if (k === 'R') M.sol.R = Math.max(1000, Math.min(18000, M.sol.R + d));
+    if (k === 'crs') M.sol.crs = S.norm(M.sol.crs + d);
+    if (k === 'spd') M.sol.spd = Math.max(0, Math.min(24, M.sol.spd + d));
+    syncInputs(); refresh();
+  });
+  $('inR').addEventListener('input', function () { M.sol.R = +this.value; refresh(); });
+  $('inC').addEventListener('input', function () { M.sol.crs = +this.value; refresh(); });
+  $('inS').addEventListener('input', function () { M.sol.spd = +this.value; refresh(); });
+  $('cheat').addEventListener('change', function () { M.cheat = this.checked; if (this.checked) M.usedCheat = true; refresh(); });
+  $('fire').addEventListener('click', function () { if (S.fire(M)) { if (speed === 0) setSpeed(1); refresh(); } });
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    ['con', 'sol', 'fire', 'man'].forEach(function (k) { $('tb-' + k).setAttribute('aria-selected', String(k === b.dataset.tab)); $('pg-' + k).classList.toggle('on', k === b.dataset.tab); });
+  });
+  $('zin').addEventListener('click', function () { span = Math.max(4000, span / 1.5); refresh(); });
+  $('zout').addEventListener('click', function () { span = Math.min(54000, span * 1.5); refresh(); });
+  function refresh() { drawPlot(); drawDots(); hud(); }
+
+  /* ---- 시계 ---- */
+  function setSpeed(s) { speed = s; if (s) lastSpeed = s; ['0', '1', '4', '12'].forEach(function (k) { $('sp' + k).setAttribute('aria-pressed', String(+k === s)); }); }
+  $('speed').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !$('modal').classList.contains('open') && M.status === 'run') setSpeed(+b.dataset.sp); });
+  var lastTs = 0, acc = 0;
+  function frame(ts) {
+    var dt = Math.min(0.1, (ts - lastTs) / 1000 || 0); lastTs = ts;
+    if (speed && M.status === 'run') { acc += dt * 5 * speed; while (acc >= 1 && M.status === 'run') { S.step(M); acc -= 1; } }
+    if (M.status !== 'run' && !shown) { shown = true; setSpeed(0); setTimeout(debrief, 700); }
+    refresh(); requestAnimationFrame(frame);
+  }
+
+  /* ---- 창 ---- */
+  function open(html) { $('card').innerHTML = html; $('modal').classList.add('open'); $('card').scrollTop = 0; }
+  function close() { $('modal').classList.remove('open'); }
+  function start(n) {
+    G.cur = n; save();
+    M = S.newMission(n, Math.floor(Math.random() * 1e6) + 1); shown = false; acc = 0; span = 16000;
+    $('cheat').checked = false; $('resbtn').classList.remove('show'); syncInputs(); setSpeed(0);
+    $('sub').textContent = '표적기동분석 훈련 · 임무 ' + n + ' ' + M.sc.name;
+    var sel = '', i, top = Math.max(G.max, 1);
+    for (i = 1; i <= Math.min(top, 5); i++) sel += '<button data-act="go" data-n="' + i + '" aria-current="' + (i === n) + '">' + i + '. ' + (S.SC[i - 1] ? S.SC[i - 1].name : '자유 초계') + (G.best[i] ? ' · ' + G.best[i] : '') + '</button>';
+    var intro = n === 1 && !G.best[1] ? '<p>당신은 재래식 잠수함의 사격통제 장교입니다. 잠망경도 레이더도 올리지 않습니다. 가진 것은 수동 소나가 1분마다 불러 주는 방위 하나뿐입니다.</p><ul><li><b>조함</b>에서 자함의 침로와 속력을 지시합니다.</li><li><b>해석</b>에서 표적의 거리, 침로, 속력을 가정합니다. 오른쪽 <b>점 쌓기</b>의 점들이 가운데 선에 곧게 서면 가정이 관측과 맞는 것입니다.</li><li><b>발사</b>에서 어뢰를 쏩니다. 어뢰는 당신의 해석을 믿고 달립니다.</li><li><b>교범</b>에 원리가 정리되어 있습니다.</li></ul>' : '';
+    open('<h2>임무 ' + n + '. ' + M.sc.name + '</h2><div class="date">1968년 · 동해 · 잠항 심도 60m · 자함 000° 4노트</div>' + intro + '<p>' + M.sc.brief + '</p><p><b>이번에 익힐 것.</b> ' + M.sc.learn + '</p><p>어뢰 3발. 표적이 멀어지거나 55분이 지나면 접촉을 잃습니다.</p><div class="acts"><button class="main" data-act="begin">전투 배치</button></div>' + (top > 1 ? '<div class="msel">' + sel + '</div>' : ''));
+    refresh();
+  }
+  function debrief() {
+    var win = M.status === 'win', ts = S.truthSol(M), it = S.intercept(M), rT = S.range(M), tb = '';
+    if (ts && M.marks.length) {
+      var eR = (it ? it.R : 0) - rT, eC = S.diff(M.sol.crs, M.tgt.crs), eS = M.sol.spd - M.tgt.spd;
+      tb = '<div class="box"><table><thead><tr><th></th><th>해석</th><th>실제</th><th>오차</th></tr></thead><tbody>' +
+        '<tr><td>현재 거리</td><td>' + (it ? km(it.R) : '—') + '</td><td>' + km(rT) + '</td><td>' + (it ? sgn(eR / 1000, 1) + ' km' : '—') + '</td></tr>' +
+        '<tr><td>침로</td><td>' + p3(M.sol.crs) + '</td><td>' + p3(M.tgt.crs) + '</td><td>' + sgn(eC, 0) + '°</td></tr>' +
+        '<tr><td>속력</td><td>' + M.sol.spd.toFixed(1) + ' kn</td><td>' + M.tgt.spd.toFixed(1) + ' kn</td><td>' + sgn(eS, 1) + ' kn</td></tr></tbody></table></div>';
+    }
+    var grade = !win ? '불' : M.usedCheat ? '훈련' : M.fired === 1 ? '수' : M.fired === 2 ? '우' : '미';
+    if (win) {
+      var rank = ['훈련', '미', '우', '수'], old = G.best[M.n];
+      if (!old || rank.indexOf(grade) > rank.indexOf(old)) G.best[M.n] = grade;
+      G.max = Math.max(G.max, M.n + 1); save();
+    }
+    var legs = S.legStats(M).length, tip = win ? (M.fired === 1 ? '첫 발 명중입니다. 기동판에서 붉은 해석 항적과 초록 실제 항적이 얼마나 겹치는지 보십시오.' : '명중했지만 어뢰를 ' + M.fired + '발 썼습니다. 빗나간 발사 때의 해석 오차를 기동판에서 확인하십시오.')
+      : legs < 2 && M.fired ? '한 다리만으로 쏘았습니다. 점이 곧게 서 있어도 거리는 정해지지 않은 상태였습니다. 변침으로 두 번째 다리를 만드십시오.' : '기동판에 실제 항적(초록)을 표시했습니다. 해석(붉은색)과 어디서 갈라졌는지 보십시오.';
+    $('resbtn').classList.add('show');
+    open('<div class="stamp"><b>' + grade + '</b><span>' + (win ? '명중' : '실패') + '</span></div><h2>' + (win ? '명중. 표적 격침' : '임무 실패') + '</h2><div class="date">임무 ' + M.n + ' ' + M.sc.name + ' · 경과 ' + mmss(M.t) + ' · 어뢰 ' + M.fired + '발 사용</div>' +
+      (win ? '' : '<p>' + M.reason + '</p>') + '<p>' + tip + '</p>' + tb +
+      '<div class="acts"><button data-act="view">기동판 보기</button><button data-act="go" data-n="' + M.n + '">다시 하기</button>' + (win ? '<button class="main" data-act="go" data-n="' + (M.n + 1) + '">다음 임무</button>' : '') + '</div>');
+  }
+  $('card').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var a = b.dataset.act;
+    if (a === 'begin') { close(); setSpeed(1); }
+    else if (a === 'view') close();
+    else if (a === 'go') start(+b.dataset.n);
+  });
+  $('resbtn').addEventListener('click', debrief);
+  window.addEventListener('resize', function () { if (M) refresh(); });
+  start(Math.min(G.cur || 1, Math.max(G.max, 1)));
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
