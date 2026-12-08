@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>통표 1967</title>
+<meta name="claude:search" content="통표 1967은 1967년 겨울 가상의 단선 철도 무령선에서 운전사령이 되어 열차에 진행 허가를 내주는 철도 운행 관리 게임이다. 시간과 역을 축으로 한 열차 다이아(운행 도표) 위에서 급행, 보통, 석탄 화물 열차의 교행 역을 정하고 지연을 줄여 수입을 올린다. 연녹색 모눈종이 도표와 장부풍 화면이며, 단선 열차 배차 퍼즐, 철도 사령 시뮬레이션, train dispatcher game으로도 부를 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* 배치: 위 머리띠 · 가운데 열차 다이아(모눈종이) · 아래 열차 현황 장부. 넓은 화면은 다이아 왼쪽, 장부 오른쪽. */
+:root {
+  color-scheme: light;
+  --paper: #edf1e8;      /* 다이아 용지 */
+  --sheet: #f7f8f3;      /* 장부 종이 */
+  --ink: #18221d;
+  --ink2: #55635b;
+  --grid: #b4c4b7;
+  --rule: #2a3a31;
+  --express: #bf2f2a;    /* 급행 · 주의 */
+  --freight: #1d5c8c;    /* 화물 */
+  --go: #2c7a4b;         /* 진행 */
+  --wait: #b0700f;       /* 승인 대기 */
+  --f-title: "Nanum Myeongjo", "Batang", Georgia, serif;
+  --f-body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --f-num: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--sheet); color: var(--ink); font-family: var(--f-body); font-size: 14px; overflow: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--freight); outline-offset: 1px; }
+
+#app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1.15fr) auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); }
+
+#top { display: flex; gap: 10px; align-items: stretch; justify-content: space-between; padding: 8px 12px; border-bottom: 2px solid var(--rule); background: var(--sheet); }
+#brand { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+#brand h1 { margin: 0; font-family: var(--f-title); font-size: 19px; letter-spacing: .06em; white-space: nowrap; }
+#brand .sub { font-size: 11px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#cash { font-family: var(--f-num); font-size: 12px; font-variant-numeric: tabular-nums; }
+#right { display: flex; gap: 8px; align-items: stretch; flex: none; }
+#clock { background: var(--ink); color: var(--sheet); padding: 2px 10px; font-family: var(--f-num); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; }
+#speed { display: flex; }
+#speed button { min-width: 36px; min-height: 40px; padding: 0 6px; background: var(--sheet); border: 1px solid var(--rule); margin-left: -1px; font-family: var(--f-num); font-size: 12px; }
+#speed button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+
+#diagram { position: relative; background: var(--paper); min-height: 0; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+#nowbtn { position: absolute; right: 10px; bottom: 10px; min-height: 36px; padding: 0 12px; background: var(--ink); color: var(--sheet); border: 0; font-size: 12px; display: none; }
+#nowbtn.show { display: block; }
+#legend { position: absolute; left: 78px; bottom: 16px; display: flex; gap: 10px; font-size: 10px; color: var(--ink2); pointer-events: none; background: rgba(237, 241, 232, .88); padding: 2px 6px; }
+#legend i { display: inline-block; width: 14px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: 3px; }
+
+#strip { border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); background: var(--ink); color: var(--sheet); display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+#strip .rows { padding: 5px 12px; display: grid; gap: 2px; min-width: 0; }
+#strip .row { display: flex; gap: 8px; align-items: baseline; font-size: 12px; min-width: 0; }
+#strip .row b { flex: none; font-size: 10px; letter-spacing: .16em; color: #a8b8ad; font-weight: 500; }
+#strip .row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#strip .row.alert span { color: #ffc46b; }
+#strip .row.dead span { color: #ff9c94; }
+#strip button { background: transparent; color: var(--sheet); border: 0; border-left: 1px solid #44554b; padding: 0 12px; font-size: 12px; }
+
+#ledger { overflow-y: auto; background: var(--sheet); min-height: 0; }
+.tr { display: grid; grid-template-columns: 5px 58px minmax(0, 1fr) auto; gap: 0 8px; align-items: center; padding: 7px 12px 7px 0; border-bottom: 1px solid #d8ddd3; cursor: pointer; }
+.tr .bar { align-self: stretch; }
+.tr.X .bar { background: var(--express); } .tr.L .bar { background: var(--ink); } .tr.F .bar { background: var(--freight); }
+.tr .no { font-family: var(--f-num); font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tr .no small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 10px; color: var(--ink2); }
+.tr .what { min-width: 0; }
+.tr .what .route { font-size: 11px; color: var(--ink2); }
+.tr .what .stat { font-size: 13px; overflow-wrap: anywhere; }
+.tr .due { font-family: var(--f-num); font-size: 11px; color: var(--ink2); text-align: right; font-variant-numeric: tabular-nums; }
+.tr .due b { display: block; font-size: 13px; color: var(--ink); }
+.tr.waiting .stat { color: var(--wait); font-weight: 700; }
+.tr.blocked .stat { color: var(--express); }
+.tr.moving .stat { color: var(--go); }
+.tr.over { opacity: .5; cursor: default; }
+.tr.sel { background: #e3ebdd; box-shadow: inset 0 0 0 2px var(--rule); }
+.ctl { grid-column: 2 / -1; padding-top: 7px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ctl .lab { font-size: 11px; color: var(--ink2); width: 100%; }
+.chips { display: flex; flex-wrap: wrap; }
+.chips button { min-height: 40px; padding: 0 11px; background: var(--sheet); border: 1px solid var(--rule); margin-right: -1px; font-size: 13px; }
+.chips button.on { background: var(--go); color: #fff; }
+.chips button.here { background: var(--ink); color: var(--sheet); }
+.ctl .cancel { min-height: 40px; padding: 0 10px; background: transparent; border: 1px dashed var(--express); color: var(--express); font-size: 12px; margin-left: auto; }
+.sect { padding: 6px 12px 4px; font-size: 10px; letter-spacing: .16em; color: var(--ink2); border-bottom: 1px solid var(--rule); background: #eceee6; position: sticky; top: 0; }
+
+#modal { position: fixed; inset: 0; background: rgba(24, 34, 29, .55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+#modal.open { display: flex; }
+#card { background: var(--sheet); border: 2px solid var(--rule); width: min(560px, 100%); max-height: 100%; overflow-y: auto; padding: 18px 18px 16px; box-shadow: 6px 6px 0 rgba(24, 34, 29, .35); }
+#card h2 { margin: 0 0 2px; font-family: var(--f-title); font-size: 22px; text-wrap: balance; }
+#card .date { font-family: var(--f-num); font-size: 11px; color: var(--ink2); letter-spacing: .08em; margin-bottom: 10px; }
+#card p { margin: 8px 0; line-height: 1.65; max-width: 62ch; }
+#card ol { margin: 8px 0; padding-left: 20px; line-height: 1.6; }
+#card table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
+#card th { text-align: left; font-weight: 500; font-size: 10px; letter-spacing: .1em; color: var(--ink2); border-bottom: 1px solid var(--rule); padding: 3px 4px; }
+#card td { padding: 4px; border-bottom: 1px solid #d8ddd3; font-variant-numeric: tabular-nums; }
+#card td.n, #card th.n { text-align: right; font-family: var(--f-num); }
+#card td.neg { color: var(--express); }
+#card tr.sum td { border-top: 2px solid var(--rule); border-bottom: 0; font-weight: 700; }
+.tablewrap { overflow-x: auto; }
+.acts { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.acts button { flex: 1 1 140px; min-height: 44px; border: 1px solid var(--rule); background: var(--sheet); font-size: 14px; }
+.acts button.main { background: var(--ink); color: var(--sheet); font-weight: 700; }
+.stamp { float: right; width: 74px; height: 74px; border: 3px double var(--express); border-radius: 50%; color: var(--express); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--f-title); transform: rotate(-9deg); margin: 0 0 6px 10px; }
+.stamp b { font-size: 30px; line-height: 1; } .stamp span { font-size: 9px; letter-spacing: .1em; }
+.shop { display: grid; gap: 8px; margin: 10px 0; }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; border: 1px solid var(--rule); padding: 9px 10px; align-items: center; }
+.item b { font-size: 14px; } .item small { display: block; color: var(--ink2); font-size: 12px; line-height: 1.45; }
+.item button { min-height: 40px; min-width: 92px; background: var(--ink); color: var(--sheet); border: 0; font-family: var(--f-num); font-size: 12px; }
+.item button:disabled { background: transparent; color: var(--ink2); border: 1px solid var(--grid); cursor: default; }
+.log { font-size: 12px; line-height: 1.7; } .log div { border-bottom: 1px solid #d8ddd3; padding: 2px 0; } .log time { font-family: var(--f-num); color: var(--ink2); margin-right: 8px; }
+
+@media (min-width: 900px) {
+  #app { grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); }
+  #top { grid-column: 1 / -1; }
+  #diagram { grid-row: 2 / 4; grid-column: 1; border-right: 2px solid var(--rule); }
+  #strip { grid-column: 2; border-top: 0; }
+  #ledger { grid-column: 2; }
+}
+@media (max-width: 420px) {
+  #brand h1 { font-size: 16px; } #clock { font-size: 19px; padding: 2px 7px; }
+  #speed button { min-width: 31px; padding: 0 3px; }
+  #legend { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div id="brand">
+      <h1>통표 1967</h1>
+      <div class="sub" id="sub">무령선 운전사령실</div>
+      <div id="cash"></div>
+    </div>
+    <div id="right">
+      <div id="clock">06:00</div>
+      <div id="speed" role="group" aria-label="시간 빠르기">
+        <button id="sp0" data-sp="0" aria-pressed="false" aria-label="멈춤">❙❙</button>
+        <button id="sp1" data-sp="1" aria-pressed="true">1×</button>
+        <button id="sp2" data-sp="2" aria-pressed="false">2×</button>
+        <button id="sp5" data-sp="5" aria-pressed="false">5×</button>
+      </div>
+    </div>
+  </header>
+  <section id="diagram" aria-label="열차 다이아">
+    <canvas id="cv"></canvas>
+    <div id="legend"><span><i style="border-color:var(--express)"></i>급행</span><span><i style="border-color:var(--ink)"></i>보통</span><span><i style="border-color:var(--freight)"></i>화물</span><span><i style="border-top-style:dashed;border-color:var(--ink2)"></i>계획</span></div>
+    <button id="nowbtn">지금 시각으로</button>
+  </section>
+  <div id="strip">
+    <div class="rows">
+      <div class="row" id="todo"><b>할 일</b><span></span></div>
+      <div class="row" id="tele"><b>전보</b><span></span></div>
+    </div>
+    <button id="logbtn">전보철</button>
+  </div>
+  <section id="ledger" aria-label="열차 현황"></section>
+</div>
+<div id="modal"><div id="card" role="dialog" aria-modal="true"></div></div>
+
+<script id="engine">
+/* ===== 운행 엔진 (화면과 무관) ===== */
+var Engine = (function () {
+  // 가상의 무령선: 서창(본선 접속) ~ 흑담(탄광). tr = 열차가 설 수 있는 선로 수.
+  var ST = [
+    { n: '서창', km: 0, tr: 99 }, { n: '월평', km: 8.4, tr: 2 }, { n: '무령', km: 18.9, tr: 3 },
+    { n: '신기터', km: 26.1, tr: 1 }, { n: '고사리', km: 36.8, tr: 2 }, { n: '흑담', km: 46.2, tr: 99 }
+  ];
+  var SEC = [9, 11, 8, 12, 10]; // 보통열차 기준 역간 운전 시분
+  var TYPES = {
+    X: { name: '급행', f: 0.8, pen: 3, slack: 5, pri: 3 },
+    L: { name: '보통', f: 1.0, pen: 1.5, slack: 10, pri: 2 },
+    F: { name: '화물', f: 1.35, pen: 0.5, slack: 22, pri: 1 }
+  };
+  var TOL = 2; // 이 분수까지는 정시
+
+  function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function rev(tr) { return tr.type === 'X' ? 30 : tr.type === 'L' ? 18 : tr.dir < 0 ? 40 : 12; }
+  function fac(tr, up) { return tr.type === 'F' && up.diesel ? 1.12 : TYPES[tr.type].f; }
+  function dwell(tr, s, up) {
+    if (tr.type === 'X') return s === 2 ? 1 : 0;
+    if (tr.type === 'L') return 1;
+    return (!up.diesel && s === 2) ? (up.water ? 2 : 4) : 0; // 증기 화물은 무령에서 급수
+  }
+  function tracks(D, s) { return ST[s].tr + (s === 3 && D.up.loop ? 1 : 0) + (s === 4 && D.up.siding ? 1 : 0); }
+
+  function schedule(day) {
+    if (day === 1) return [[601, 'L', 1, 10], [3202, 'F', -1, 20], [3201, 'F', 1, 45], [12, 'X', -1, 62], [602, 'L', -1, 100], [11, 'X', 1, 125]];
+    var r = rng(day * 977 + 1967), d = Math.min(day, 10), W = 200 + 25 * d, out = [];
+    var nX = d >= 4 ? 2 : 1, nL = (d >= 3 ? 2 : 1) + (d >= 6 ? 1 : 0), nF = 1 + Math.floor(d / 2);
+    [1, -1].forEach(function (dir) {
+      var kinds = [], i;
+      for (i = 0; i < nX; i++) kinds.push('X');
+      for (i = 0; i < nL; i++) kinds.push('L');
+      for (i = 0; i < nF; i++) kinds.push('F');
+      for (i = kinds.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = kinds[i]; kinds[i] = kinds[j]; kinds[j] = t; }
+      var n = kinds.length, gap = W / n, cnt = { X: 0, L: 0, F: 0 };
+      for (i = 0; i < n; i++) {
+        var dep = Math.round(5 + i * gap + (r() - 0.5) * gap * 0.6 + (dir < 0 ? gap * 0.35 : 0));
+        var k = kinds[i], base = k === 'X' ? 11 : k === 'L' ? 601 : 3201;
+        out.push([base + cnt[k] * 2 + (dir < 0 ? 1 : 0), k, dir, Math.max(3, dep)]);
+        cnt[k]++;
+      }
+    });
+    return out;
+  }
+
+  function plan(tr, up) {
+    var t = tr.dep, p = [[t, tr.from]], s = tr.from;
+    while (s !== tr.to) {
+      var nx = s + tr.dir;
+      t += SEC[Math.min(s, nx)] * fac(tr, up); p.push([t, nx]);
+      if (nx !== tr.to) { var dw = dwell(tr, nx, up); if (dw) { t += dw; p.push([t, nx]); } }
+      s = nx;
+    }
+    tr.plan = p; tr.sarr = Math.round(t + TYPES[tr.type].slack);
+  }
+
+  function mk(no, type, dir, dep, up) {
+    var tr = { no: no, type: type, dir: dir, dep: dep, from: dir > 0 ? 0 : 5, to: dir > 0 ? 5 : 0, s: 'pending', at: dir > 0 ? 0 : 5, clr: dir > 0 ? 0 : 5, late: 0, ann: -1, ready: 0, path: [], t0: 0, tx: 0, pay: 0, lateMin: 0 };
+    plan(tr, up); return tr;
+  }
+
+  function newDay(day, up) {
+    var D = { day: day, up: up, t: 0, trains: [], sec: [null, null, null, null, null], log: [], tele: [], snow: null, over: false };
+    var r = rng(day * 131 + 7);
+    schedule(day).forEach(function (a) { D.trains.push(mk(a[0], a[1], a[2], a[3], up)); });
+    var W = 200 + 25 * Math.min(day, 10);
+    if (day >= 2) {
+      var c = D.trains.filter(function (t) { return t.dir === 1 && t.dep > 30; }), n = Math.min(3, Math.floor(day / 2));
+      while (n-- > 0 && c.length) {
+        var t = c.splice(Math.floor(r() * c.length), 1)[0];
+        t.late = 6 + Math.floor(r() * 10);
+        D.tele.push({ t: t.dep - 12, msg: '본선 연착 통보. 제' + t.no + '열차 서창 진입 ' + t.late + '분 늦음.' });
+      }
+    }
+    if (day >= 3) {
+      var ex = mk(9302, 'F', -1, Math.round(W * (0.3 + 0.4 * r())), up);
+      ex.ann = ex.dep - 25; ex.extra = true; D.trains.push(ex);
+      D.tele.push({ t: ex.ann, msg: '임시 석탄열차 제9302열차 편성. 흑담 ' + hhmm(ex.dep) + ' 발.' });
+    }
+    if (day === 4 || day >= 6) {
+      var a = Math.round(W * 0.35);
+      D.snow = { a: a, b: a + 90, k: up.track ? 1.08 : 1.3, secs: [3, 4] };
+      D.tele.push({ t: a - 15, msg: '신기터~흑담 강설 예보. ' + hhmm(a) + '부터 90분간 서행' + (up.track ? ' (보선반 출동, 영향 적음).' : '.') });
+    }
+    if (day >= 5) {
+      var fs = D.trains.filter(function (t) { return t.type === 'F' && !t.extra; });
+      var ft = fs[Math.floor(r() * fs.length)];
+      if (ft) { ft.failAt = 1 + Math.floor(r() * 4); ft.failMin = 8; }
+    }
+    D.trains.sort(function (x, y) { return x.dep - y.dep; });
+    D.tele.sort(function (x, y) { return x.t - y.t; });
+    return D;
+  }
+
+  function hhmm(t) { var m = Math.floor(t) + 360, h = Math.floor(m / 60) % 24, mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
+  function visible(D, tr) { return D.t >= tr.ann; }
+  function occ(D, s) {
+    var n = 0;
+    D.trains.forEach(function (t) { if ((t.s === 'st' && t.at === s) || (t.s === 'sec' && t.at + t.dir === s)) n++; });
+    return n;
+  }
+  function wants(tr) { return (tr.clr - tr.at) * tr.dir > 0; }
+  function blockReason(D, tr) { // 못 나가는 까닭. 나갈 수 있으면 ''
+    var nx = tr.at + tr.dir, o = D.sec[Math.min(tr.at, nx)];
+    if (o) return '제' + o.no + '열차가 구간 사용 중';
+    if (occ(D, nx) >= tracks(D, nx)) return ST[nx].n + '역 선로 없음';
+    return '';
+  }
+  function finish(D, tr, t) {
+    tr.s = 'done'; tr.arr = t; tr.lateMin = Math.max(0, Math.round(t - tr.sarr));
+    var rv = rev(tr);
+    tr.pay = tr.lateMin <= TOL ? rv : Math.max(-rv, Math.round(rv - TYPES[tr.type].pen * tr.lateMin));
+    D.log.push({ t: t, msg: '제' + tr.no + '열차 ' + ST[tr.to].n + ' 도착. ' + (tr.lateMin <= TOL ? '정시.' : tr.lateMin + '분 지연.') });
+  }
+  function cancel(D, tr) {
+    if (tr.s === 'done' || tr.s === 'cancel' || tr.s === 'sec') return false;
+    tr.s = 'cancel'; tr.pay = -Math.round(rev(tr) * 1.5);
+    D.log.push({ t: D.t, msg: '제' + tr.no + '열차 운휴 처리.' });
+    return true;
+  }
+  function cur(tr) { return tr.s === 'sec' ? tr.at + tr.dir : tr.at; } // 허가를 줄 수 있는 가장 가까운 역
+  function setClear(tr, s) { if ((s - cur(tr)) * tr.dir >= 0 && (tr.to - s) * tr.dir >= 0) tr.clr = s; }
+
+  function step(D, dt) {
+    D.t += dt;
+    while (D.tele.length && D.tele[0].t <= D.t) { var m = D.tele.shift(); D.log.push({ t: Math.max(0, m.t), msg: m.msg, tele: true }); }
+    D.trains.forEach(function (tr) {
+      if (tr.s === 'pending' && D.t >= tr.dep + tr.late) { tr.s = 'st'; tr.ready = D.t; tr.path.push([D.t, tr.at]); }
+      if (tr.s === 'sec' && D.t >= tr.tx) {
+        D.sec[Math.min(tr.at, tr.at + tr.dir)] = null;
+        tr.at += tr.dir; tr.s = 'st'; tr.path.push([tr.tx, tr.at]);
+        if (tr.at === tr.to) { finish(D, tr, tr.tx); return; }
+        var dw = dwell(tr, tr.at, D.up);
+        if (tr.failAt === tr.at) { dw += tr.failMin; tr.failAt = -1; D.log.push({ t: tr.tx, msg: '제' + tr.no + '열차 ' + ST[tr.at].n + '에서 기관차 고장. 수리 ' + tr.failMin + '분.', tele: true }); }
+        tr.ready = tr.tx + dw;
+      }
+    });
+    var q = D.trains.filter(function (tr) { return tr.s === 'st' && wants(tr) && D.t >= tr.ready; });
+    q.sort(function (a, b) { return TYPES[b.type].pri - TYPES[a.type].pri || a.ready - b.ready; });
+    q.forEach(function (tr) {
+      if (blockReason(D, tr)) return;
+      var nx = tr.at + tr.dir, i = Math.min(tr.at, nx), k = fac(tr, D.up);
+      if (D.snow && D.t >= D.snow.a && D.t < D.snow.b && D.snow.secs.indexOf(i) >= 0) k *= D.snow.k;
+      D.sec[i] = tr; tr.s = 'sec'; tr.t0 = D.t; tr.tx = D.t + SEC[i] * k; tr.path.push([D.t, tr.at]);
+    });
+    D.over = D.trains.every(function (tr) { return tr.s === 'done' || tr.s === 'cancel'; });
+  }
+  function pos(D, tr) { return tr.s === 'sec' ? tr.at + tr.dir * Math.min(1, (D.t - tr.t0) / (tr.tx - tr.t0)) : tr.at; }
+  function deadlock(D) {
+    var act = D.trains.filter(function (t) { return t.s === 'st' || t.s === 'sec'; });
+    if (!act.length || act.some(function (t) { return t.s === 'sec'; })) return false;
+    return act.every(function (t) { return !!blockReason(D, t); });
+  }
+  function result(D) {
+    var tot = 0, on = 0;
+    D.trains.forEach(function (t) { tot += t.pay; if (t.s === 'done' && t.lateMin <= TOL) on++; });
+    var opex = 40 + 6 * D.day, rate = Math.round(on / D.trains.length * 100);
+    return { income: tot, opex: opex, net: tot - opex, on: on, n: D.trains.length, rate: rate, grade: rate >= 90 ? '수' : rate >= 75 ? '우' : rate >= 60 ? '미' : rate >= 40 ? '양' : '가' };
+  }
+  return { ST: ST, SEC: SEC, TYPES: TYPES, TOL: TOL, newDay: newDay, step: step, setClear: setClear, cancel: cancel, occ: occ, tracks: tracks, wants: wants, blockReason: blockReason, pos: pos, cur: cur, deadlock: deadlock, result: result, hhmm: hhmm, visible: visible, rev: rev };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+</script>
+
+<script>
+/* ===== 화면 ===== */
+(function () {
+  var E = Engine, ST = E.ST, $ = function (id) { return document.getElementById(id); };
+  var KEY = 'tongpyo1967.v1';
+  var G = { day: 1, money: 0, up: {}, hist: [] };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || 'null'); if (sv && sv.day) G = sv; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) {} }
+
+  var D = E.newDay(G.day, G.up), sel = null, speed = 1, running = false, follow = true, t0 = -30, shown = false;
+  var COL = { X: '#bf2f2a', L: '#18221d', F: '#1d5c8c' };
+  var WD = ['월', '화', '수', '목', '금', '토', '일'];
+  function dateStr(day) { var d = 3 + day, m = 12, y = 1967; if (d > 31) { d -= 31; m = 1; y = 1968; } return y + '년 ' + m + '월 ' + d + '일 (' + WD[(day - 1) % 7] + ')'; }
+
+  var STORY = [
+    '운전사령실 첫 근무입니다. 무령선은 서창에서 흑담 탄광까지 46.2km, 선로는 한 가닥뿐입니다. 역과 역 사이에는 통표를 쥔 열차 하나만 들어갑니다. 벽시계 밑에 전임 사령이 남긴 쪽지가 붙어 있습니다. “신기터는 선로가 하나다. 거기서 마주치게 하지 마라.”',
+    '서울 연탄값이 뛰었다는 기사가 조간에 실렸습니다. 철도청에서 석탄 증송 지시가 내려왔고, 흑담 저탄장에는 실을 탄이 쌓였습니다. 오늘부터 본선에서 넘어오는 열차가 가끔 늦습니다. 연착 통보는 전보로 옵니다.',
+    '무령역 배 역장이 전화로 한마디 합니다. “사령님, 임시열차가 낀답니다. 시각표에 없는 놈이니 전보 잘 보십시오.” 보통열차도 한 왕복 늘었습니다.',
+    '아침부터 하늘이 낮습니다. 신기터 위쪽으로 눈 예보가 있습니다. 눈이 오면 고갯길 구간은 서행이라 계획선보다 늦게 내려옵니다. 급행도 한 왕복 늘었습니다.',
+    '증송 닷새째. 기관차들이 쉬지 못해 말썽을 부리기 시작했습니다. 어느 역에서 멈춰 설지 모릅니다. 멈춘 열차가 선로를 차지하면 뒤가 모두 밀립니다.',
+    '토요일입니다. 장 보러 나온 사람들로 보통열차가 늘었고, 눈은 또 옵니다. 흑담 역장은 저탄장이 넘친다며 화차를 재촉합니다.',
+    '증송 기간 마지막 날입니다. 오늘 시각표가 가장 빽빽합니다. 철도청 운수국에서 이번 주 무령선 실적을 올려 보내라고 합니다.'
+  ];
+  var UPS = [
+    { id: 'loop', n: '신기터 교행선 신설', c: 170, d: '신기터역 선로가 1개에서 2개로 늘어 열차가 비켜 갈 수 있습니다.' },
+    { id: 'siding', n: '고사리 측선 증설', c: 130, d: '고사리역 선로가 2개에서 3개로 늘어납니다.' },
+    { id: 'water', n: '무령 급수탑 개량', c: 60, d: '증기 화물열차의 무령 급수 정차가 4분에서 2분으로 줄어듭니다.' },
+    { id: 'diesel', n: '디젤기관차 배치', c: 240, d: '화물열차가 빨라지고 급수 정차가 없어집니다.' },
+    { id: 'track', n: '보선반 증원', c: 90, d: '눈 오는 날 고갯길 서행이 거의 없어집니다.' }
+  ];
+
+  /* ---- 다이아 그리기 ---- */
+  var cv = $('cv'), ctx = cv.getContext('2d'), geo = {};
+  function kmAt(i) { var a = Math.max(0, Math.min(5, i)), f = Math.floor(a), c = Math.min(5, f + 1); return ST[f].km + (ST[c].km - ST[f].km) * (a - f); }
+  function draw() {
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var L = 70, T = 24, R = 8, B = 12, pw = w - L - R, ph = h - T - B;
+    var win = pw < 420 ? 100 : pw < 800 ? 160 : 220, ppm = pw / win;
+    if (follow) t0 = D.t - win * 0.3;
+    var X = function (t) { return L + (t - t0) * ppm; }, Y = function (i) { return T + kmAt(i) / 46.2 * ph; };
+    geo = { X: X, Y: Y, L: L };
+    ctx.fillStyle = '#edf1e8'; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.beginPath(); ctx.rect(L, 0, pw, h); ctx.clip();
+    // 눈 구간
+    if (D.snow && D.t >= D.snow.a - 15) {
+      ctx.fillStyle = 'rgba(29,92,140,.10)';
+      ctx.fillRect(X(D.snow.a), Y(3), (D.snow.b - D.snow.a) * ppm, Y(5) - Y(3));
+      ctx.fillStyle = '#1d5c8c'; ctx.font = '10px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillText('눈 · 서행', Math.max(L + 4, X(D.snow.a) + 4), Y(3) + 12);
+    }
+    // 시간 모눈
+    var m0 = Math.floor(t0 / 10) * 10, m;
+    ctx.font = '11px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
+    for (m = m0; m < t0 + win + 10; m += 10) {
+      var x = Math.round(X(m)) + 0.5, hr = ((m % 60) + 60) % 60 === 0, half = ((m % 30) + 30) % 30 === 0;
+      ctx.strokeStyle = hr ? '#2a3a31' : '#b4c4b7'; ctx.lineWidth = hr ? 1.2 : half ? 1 : 0.5;
+      ctx.beginPath(); ctx.moveTo(x, T); ctx.lineTo(x, T + ph); ctx.stroke();
+      if (half && x > L + 18) { ctx.fillStyle = hr ? '#18221d' : '#55635b'; ctx.fillText(E.hhmm(m), x, 14); }
+    }
+    // 역 선
+    ST.forEach(function (s, i) {
+      var y = Math.round(Y(i)) + 0.5, one = E.tracks(D, i) === 1;
+      ctx.strokeStyle = '#2a3a31'; ctx.lineWidth = one ? 0.8 : 1.4; ctx.setLineDash(one ? [5, 4] : []);
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(L + pw, y); ctx.stroke(); ctx.setLineDash([]);
+    });
+    var vis = D.trains.filter(function (t) { return E.visible(D, t); });
+    // 계획선
+    vis.forEach(function (tr) {
+      if (tr.s === 'cancel') return;
+      ctx.strokeStyle = COL[tr.type]; ctx.globalAlpha = tr === sel ? 0.9 : 0.38; ctx.lineWidth = tr === sel ? 1.6 : 1; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); tr.plan.forEach(function (p, k) { k ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); }); ctx.stroke();
+    });
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    // 선택 열차의 허가 구간
+    if (sel && (sel.s === 'st' || sel.s === 'sec' || sel.s === 'pending')) {
+      var yc = Y(sel.clr);
+      ctx.strokeStyle = 'rgba(44,122,75,.55)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(X(D.t), yc); ctx.lineTo(L + pw, yc); ctx.stroke();
+    }
+    // 실적선
+    vis.forEach(function (tr) {
+      if (!tr.path.length) return;
+      ctx.strokeStyle = COL[tr.type]; ctx.lineWidth = tr === sel ? 3 : 2; ctx.lineJoin = 'round';
+      ctx.beginPath(); tr.path.forEach(function (p, k) { k ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); });
+      if (tr.s === 'st' || tr.s === 'sec') ctx.lineTo(X(D.t), Y(E.pos(D, tr)));
+      ctx.stroke();
+    });
+    // 지금 선
+    ctx.strokeStyle = '#bf2f2a'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(X(D.t), T - 4); ctx.lineTo(X(D.t), T + ph + 4); ctx.stroke(); ctx.setLineDash([]);
+    // 열차 표
+    ctx.font = '600 11px "IBM Plex Mono", monospace';
+    vis.forEach(function (tr) {
+      var x, y;
+      if (tr.s === 'pending') { x = X(tr.dep + tr.late); y = Y(tr.from); }
+      else if (tr.s === 'st' || tr.s === 'sec') { x = X(D.t); y = Y(E.pos(D, tr)); }
+      else return;
+      tr._x = x; tr._y = y;
+      var waiting = tr.s === 'st' && !E.wants(tr);
+      ctx.beginPath(); ctx.arc(x, y, tr === sel ? 7 : 5.5, 0, 7);
+      if (tr.s === 'pending') { ctx.fillStyle = '#edf1e8'; ctx.fill(); ctx.strokeStyle = COL[tr.type]; ctx.lineWidth = 1.5; ctx.stroke(); }
+      else { ctx.fillStyle = COL[tr.type]; ctx.fill(); if (waiting) { ctx.strokeStyle = '#b0700f'; ctx.lineWidth = 3; ctx.stroke(); } }
+      if (tr === sel) { ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.strokeStyle = '#18221d'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      var lab = String(tr.no), tw = ctx.measureText(lab).width + 6, ly = y + (tr.dir > 0 ? -19 : 9);
+      ctx.fillStyle = 'rgba(237,241,232,.9)'; ctx.fillRect(x + 6, ly, tw, 13);
+      ctx.fillStyle = COL[tr.type]; ctx.textAlign = 'left'; ctx.fillText(lab, x + 9, ly + 10.5);
+    });
+    ctx.restore();
+    // 역 이름
+    ctx.fillStyle = '#edf1e8'; ctx.fillRect(0, 0, L, h);
+    ctx.strokeStyle = '#2a3a31'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(L + 0.5, T); ctx.lineTo(L + 0.5, T + ph); ctx.stroke();
+    ST.forEach(function (s, i) {
+      var y = Y(i), tk = E.tracks(D, i), isClr = sel && sel.clr === i && sel.s !== 'done' && sel.s !== 'cancel';
+      ctx.font = (isClr ? '700 ' : '500 ') + '12px "IBM Plex Sans KR", sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = isClr ? '#2c7a4b' : '#18221d';
+      var ny = i === 0 ? y + 10 : i === 5 ? y - 3 : y + 4;
+      ctx.fillText(s.n, 6, ny);
+      if (tk < 9) {
+        var o = E.occ(D, i), k;
+        for (k = 0; k < tk; k++) {
+          ctx.fillStyle = k < o ? (o >= tk ? '#bf2f2a' : '#18221d') : '#edf1e8'; ctx.strokeStyle = '#18221d'; ctx.lineWidth = 1;
+          ctx.fillRect(L - 9 - k * 8, ny - 8, 6, 8); ctx.strokeRect(L - 9 - k * 8 + 0.5, ny - 7.5, 5, 7);
+        }
+      }
+    });
+  }
+
+  /* ---- 다이아 조작 ---- */
+  var drag = null;
+  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, t0: t0, moved: false }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 8) { drag.moved = true; follow = false; $('nowbtn').classList.add('show'); }
+    if (drag.moved && geo.X) { var ppm = geo.X(1) - geo.X(0); t0 = drag.t0 - dx / ppm; if (!running) draw(); }
+  });
+  cv.addEventListener('pointerup', function (e) {
+    if (drag && !drag.moved) {
+      var b = cv.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top, best = null, bd = 30 * 30;
+      D.trains.forEach(function (tr) {
+        if (!E.visible(D, tr) || tr.s === 'done' || tr.s === 'cancel' || tr._x == null) return;
+        var d = (tr._x - px) * (tr._x - px) + (tr._y - py) * (tr._y - py);
+        if (d < bd) { bd = d; best = tr; }
+      });
+      pick(best);
+    }
+    drag = null;
+  });
+  cv.addEventListener('pointercancel', function () { drag = null; });
+  $('nowbtn').addEventListener('click', function () { follow = true; this.classList.remove('show'); if (!running) draw(); });
+
+  function pick(tr) {
+    sel = tr; ledger(true);
+    if (tr) { var el = document.querySelector('.tr.sel'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+    if (!running) draw();
+  }
+
+  /* ---- 장부 ---- */
+  var lastHtml = '';
+  function statOf(tr) {
+    if (tr.s === 'pending') return { c: '', t: E.hhmm(tr.dep + tr.late) + ' ' + ST[tr.from].n + ' 출발 예정' + (tr.late ? ' (연착 ' + tr.late + '분)' : '') };
+    if (tr.s === 'sec') return { c: 'moving', t: ST[tr.at].n + ' → ' + ST[tr.at + tr.dir].n + ' 운행 중' };
+    if (tr.s === 'done') return { c: 'over', t: ST[tr.to].n + ' 도착 ' + E.hhmm(tr.arr) + (tr.lateMin <= E.TOL ? ' · 정시' : ' · ' + tr.lateMin + '분 지연') };
+    if (tr.s === 'cancel') return { c: 'over', t: '운휴' };
+    if (!E.wants(tr)) return { c: 'waiting', t: ST[tr.at].n + ' 정차 · 진행 허가 대기' };
+    if (D.t < tr.ready) return { c: '', t: ST[tr.at].n + ' 정차 중' };
+    return { c: 'blocked', t: ST[tr.at].n + ' 대기 · ' + E.blockReason(D, tr) };
+  }
+  function row(tr) {
+    var st = statOf(tr), isSel = tr === sel && st.c !== 'over', h;
+    h = '<div class="tr ' + tr.type + ' ' + st.c + (isSel ? ' sel' : '') + '" data-no="' + tr.no + '"><div class="bar"></div>' +
+      '<div class="no">' + tr.no + '<small>' + E.TYPES[tr.type].name + (tr.extra ? ' · 임시' : '') + '</small></div>' +
+      '<div class="what"><div class="route">' + ST[tr.from].n + ' → ' + ST[tr.to].n + (tr.type === 'F' ? (tr.dir < 0 ? ' · 석탄 적재' : ' · 공차 회송') : '') + '</div><div class="stat">' + st.t + '</div></div>' +
+      '<div class="due">도착 예정<b>' + E.hhmm(tr.sarr) + '</b></div>';
+    if (isSel) {
+      var c = E.cur(tr), s, chips = '';
+      for (s = c; (tr.to - s) * tr.dir >= 0; s += tr.dir) {
+        var on = (tr.clr - s) * tr.dir >= 0;
+        chips += '<button data-clr="' + s + '" class="' + (s === c && tr.clr === c ? 'here' : on ? 'on' : '') + '">' + ST[s].n + (s === c ? (tr.s === 'sec' ? ' 정차' : ' 대기') : '') + '</button>';
+      }
+      h += '<div class="ctl"><div class="lab">어느 역까지 보낼까요? 누른 역까지 진행 허가가 납니다.</div><div class="chips">' + chips + '</div>' +
+        (tr.s !== 'sec' ? '<button class="cancel" data-cancel="1">운휴</button>' : '') + '</div>';
+    }
+    return h + '</div>';
+  }
+  function ledger(force) {
+    var vis = D.trains.filter(function (t) { return E.visible(D, t); });
+    var act = vis.filter(function (t) { return t.s === 'st' || t.s === 'sec'; }), pend = vis.filter(function (t) { return t.s === 'pending'; }), over = vis.filter(function (t) { return t.s === 'done' || t.s === 'cancel'; });
+    var h = '';
+    if (act.length) h += '<div class="sect">운행 중 ' + act.length + '편</div>' + act.map(row).join('');
+    if (pend.length) h += '<div class="sect">출발 예정 ' + pend.length + '편</div>' + pend.map(row).join('');
+    if (over.length) h += '<div class="sect">종료 ' + over.length + '편</div>' + over.map(row).join('');
+    if (force || h !== lastHtml) { $('ledger').innerHTML = h; lastHtml = h; }
+    // 머리띠
+    var todo = $('todo'), wait = act.filter(function (t) { return t.s === 'st' && !E.wants(t); });
+    todo.className = 'row';
+    var msg;
+    if (E.deadlock(D)) { msg = '교착입니다. 어느 열차도 움직일 수 없습니다. 한 편을 운휴시켜 선로를 비우십시오.'; todo.className = 'row dead'; }
+    else if (wait.length) { msg = '진행 허가 대기: ' + wait.map(function (t) { return '제' + t.no + '(' + ST[t.at].n + ')'; }).join(', '); todo.className = 'row alert'; }
+    else if (!running && !D.over) msg = '시계가 멈춰 있습니다. 1×를 누르면 다시 갑니다.';
+    else msg = act.length ? '모든 열차가 허가를 받았습니다. 계획선이 엇갈리는 곳을 살피십시오.' : '다음 열차를 기다립니다.';
+    todo.lastElementChild.textContent = msg;
+    var tl = D.log.filter(function (l) { return l.tele; }), last = D.log[D.log.length - 1];
+    $('tele').lastElementChild.textContent = last ? E.hhmm(last.t) + ' ' + last.msg : '들어온 전보가 없습니다.';
+    $('logbtn').textContent = '전보철 ' + tl.length;
+    $('clock').textContent = E.hhmm(D.t);
+  }
+  $('ledger').addEventListener('click', function (e) {
+    var r = e.target.closest('.tr'); if (!r) return;
+    var tr = D.trains.filter(function (t) { return String(t.no) === r.dataset.no; })[0]; if (!tr) return;
+    var b = e.target.closest('button');
+    if (b && b.dataset.clr != null) { E.setClear(tr, +b.dataset.clr); ledger(true); if (!running) draw(); return; }
+    if (b && b.dataset.cancel) { askCancel(tr); return; }
+    if (tr.s === 'done' || tr.s === 'cancel') return;
+    pick(tr === sel ? null : tr);
+  });
+
+  /* ---- 시계 ---- */
+  function setSpeed(s) {
+    speed = s; running = s > 0;
+    ['0', '1', '2', '5'].forEach(function (k) { $('sp' + k).setAttribute('aria-pressed', String(+k === s)); });
+    ledger();
+  }
+  $('speed').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && !$('modal').classList.contains('open')) setSpeed(+b.dataset.sp); });
+  var lastTs = 0, acc = 0;
+  function frame(ts) {
+    var dt = Math.min(0.1, (ts - lastTs) / 1000 || 0); lastTs = ts;
+    if (running && !D.over) {
+      acc += dt * 1.5 * speed;
+      while (acc >= 0.25 && !D.over) { E.step(D, 0.25); acc -= 0.25; }
+      if (D.over && !shown) { shown = true; running = false; setTimeout(showResult, 500); }
+    }
+    draw(); ledger();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---- 창 ---- */
+  function open(html) { $('card').innerHTML = html; $('modal').classList.add('open'); $('card').scrollTop = 0; }
+  function close() { $('modal').classList.remove('open'); }
+  $('card').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]'); if (!b) return;
+    var a = b.dataset.act;
+    if (a === 'start') { close(); setSpeed(1); }
+    else if (a === 'close') { close(); if (b.dataset.resume) setSpeed(+b.dataset.resume); }
+    else if (a === 'retry') { startDay(); }
+    else if (a === 'commit') { commit(); }
+    else if (a === 'buy') { var u = UPS.filter(function (x) { return x.id === b.dataset.id; })[0]; if (u && G.money >= u.c && !G.up[u.id]) { G.money -= u.c; G.up[u.id] = true; save(); showShop(); } }
+    else if (a === 'next') { startDay(); }
+    else if (a === 'docancel') { var tr = D.trains.filter(function (t) { return String(t.no) === b.dataset.no; })[0]; if (tr) E.cancel(D, tr); if (sel === tr) sel = null; close(); setSpeed(+b.dataset.resume || 1); }
+    else if (a === 'reset') { G = { day: 1, money: 0, up: {}, hist: [] }; save(); startDay(); }
+  });
+  function head() {
+    $('sub').textContent = '무령선 운전사령실 · 제' + G.day + '일 ' + dateStr(G.day);
+    $('cash').textContent = '금고 ' + G.money.toLocaleString('ko-KR') + '천 원';
+  }
+  function timetable() {
+    var rows = D.trains.filter(function (t) { return !t.extra; }).map(function (t) {
+      return '<tr><td class="n">' + t.no + '</td><td>' + E.TYPES[t.type].name + '</td><td>' + ST[t.from].n + ' → ' + ST[t.to].n + '</td><td class="n">' + E.hhmm(t.dep) + '</td><td class="n">' + E.hhmm(t.sarr) + '</td><td class="n">' + E.rev(t) + '</td></tr>';
+    }).join('');
+    return '<div class="tablewrap"><table><thead><tr><th class="n">열차</th><th>종별</th><th>구간</th><th class="n">발</th><th class="n">착</th><th class="n">수입(천 원)</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  function startDay() {
+    D = E.newDay(G.day, G.up); sel = null; shown = false; follow = true; acc = 0; lastHtml = '';
+    $('nowbtn').classList.remove('show'); setSpeed(0); head();
+    var story = STORY[G.day - 1] || '증송 기간은 끝났지만 열차는 매일 다닙니다. 오늘도 시각표는 빽빽합니다.';
+    var how = G.day === 1 ? '<ol><li>열차를 누른 다음, 보내고 싶은 역을 누르십시오. 그 역까지 진행 허가가 납니다.</li><li>역과 역 사이에는 열차가 하나만 들어갑니다. 마주 오는 열차는 선로가 둘 이상인 역에서만 비켜 갑니다. 다이아 왼쪽의 네모가 역의 선로 수입니다.</li><li>점선은 계획, 실선은 실제 운행입니다. 점선끼리 역 사이에서 엇갈리면 어느 한쪽을 역에 세워야 합니다.</li><li>도착 예정보다 2분 넘게 늦으면 수입이 깎입니다. 급행이 가장 크게 깎이고 화물이 가장 여유롭습니다.</li></ol>' : '';
+    open('<h2>제' + G.day + '일 근무</h2><div class="date">' + dateStr(G.day) + ' · 06:00 교대</div><p>' + story + '</p>' + how +
+      '<p><b>오늘의 열차 시각표</b> ' + D.trains.filter(function (t) { return !t.extra; }).length + '편</p>' + timetable() +
+      '<div class="acts"><button class="main" data-act="start">근무 시작</button>' + (G.day > 1 || G.money ? '<button data-act="reset">처음부터 새로</button>' : '') + '</div>');
+  }
+  function showResult() {
+    var r = E.result(D);
+    var rows = D.trains.map(function (t) {
+      var can = t.s === 'cancel';
+      return '<tr><td class="n">' + t.no + '</td><td>' + E.TYPES[t.type].name + '</td><td class="n">' + E.hhmm(t.sarr) + '</td><td class="n">' + (can ? '운휴' : E.hhmm(t.arr)) + '</td><td class="n' + (t.lateMin > E.TOL ? ' neg' : '') + '">' + (can ? '' : t.lateMin <= E.TOL ? '정시' : '+' + t.lateMin) + '</td><td class="n' + (t.pay < 0 ? ' neg' : '') + '">' + t.pay + '</td></tr>';
+    }).join('');
+    var word = { '수': '빈틈없는 운전 정리였습니다. 배 역장이 수화기 너머로 웃습니다.', '우': '몇 편이 늦었지만 선은 막히지 않았습니다.', '미': '승객들이 대합실 시계를 자주 올려다봤습니다.', '양': '역마다 항의 전화가 걸려 왔습니다.', '가': '운수국에서 경위서를 내라고 합니다.' }[r.grade];
+    open('<div class="stamp"><b>' + r.grade + '</b><span>운전 성적</span></div><h2>제' + G.day + '일 결산</h2><div class="date">' + dateStr(G.day) + ' · 정시 ' + r.on + ' / ' + r.n + '편 (' + r.rate + '%)</div><p>' + word + '</p>' +
+      '<div class="tablewrap"><table><thead><tr><th class="n">열차</th><th>종별</th><th class="n">예정</th><th class="n">실제</th><th class="n">지연(분)</th><th class="n">수입</th></tr></thead><tbody>' + rows +
+      '<tr><td colspan="5">운영비 (인건비 · 석탄 · 급수)</td><td class="n neg">-' + r.opex + '</td></tr>' +
+      '<tr class="sum"><td colspan="5">오늘 수지 (천 원)</td><td class="n' + (r.net < 0 ? ' neg' : '') + '">' + r.net + '</td></tr></tbody></table></div>' +
+      '<div class="acts"><button data-act="retry">이 날 다시 하기</button><button class="main" data-act="commit">결산 확정</button></div>');
+  }
+  function commit() {
+    var r = E.result(D);
+    G.money += r.net; G.hist.push({ day: G.day, rate: r.rate, net: r.net, grade: r.grade }); G.day++; save(); head();
+    showShop();
+  }
+  function showShop() {
+    head();
+    var done = G.day - 1, fin = '';
+    if (done === 7) {
+      var avg = Math.round(G.hist.slice(0, 7).reduce(function (a, h) { return a + h.rate; }, 0) / 7);
+      var rank = avg >= 85 ? '수석 운전사령' : avg >= 65 ? '운전사령' : '운전사령 수습';
+      fin = '<p><b>석탄 증송 기간이 끝났습니다.</b> 일주일 평균 정시율 ' + avg + '%, 성적표는 ' + G.hist.slice(0, 7).map(function (h) { return h.grade; }).join(' · ') + '. 운수국 인사 발령: <b>' + rank + '</b>. 근무는 내일도 이어집니다.</p>';
+    }
+    var items = UPS.map(function (u) {
+      var own = !!G.up[u.id];
+      return '<div class="item"><div><b>' + u.n + '</b><small>' + u.d + '</small></div><button data-act="buy" data-id="' + u.id + '"' + (own || G.money < u.c ? ' disabled' : '') + '>' + (own ? '완료' : u.c + '천 원') + '</button></div>';
+    }).join('');
+    open('<h2>시설 개량 품의</h2><div class="date">금고 ' + G.money.toLocaleString('ko-KR') + '천 원</div>' + fin + '<p>남은 돈으로 선로와 기관차를 고칠 수 있습니다. 고친 것은 다음 근무부터 적용됩니다.</p><div class="shop">' + items + '</div><div class="acts"><button class="main" data-act="next">제' + G.day + '일 근무로</button></div>');
+  }
+  function askCancel(tr) {
+    var sp = speed; setSpeed(0);
+    open('<h2>제' + tr.no + '열차를 운휴시킬까요?</h2><p>열차를 선로에서 빼냅니다. 수입은 없고 ' + Math.round(E.rev(tr) * 1.5) + '천 원을 물어냅니다. 교착을 풀 때만 쓰십시오.</p><div class="acts"><button data-act="close" data-resume="' + sp + '">그대로 둔다</button><button class="main" data-act="docancel" data-no="' + tr.no + '" data-resume="' + sp + '">운휴시킨다</button></div>');
+  }
+  $('logbtn').addEventListener('click', function () {
+    var sp = speed; setSpeed(0);
+    var h = D.log.slice().reverse().map(function (l) { return '<div><time>' + E.hhmm(l.t) + '</time>' + l.msg + '</div>'; }).join('') || '<div>들어온 전보가 없습니다.</div>';
+    open('<h2>전보철</h2><div class="date">제' + G.day + '일 · ' + dateStr(G.day) + '</div><div class="log">' + h + '</div><div class="acts"><button class="main" data-act="close" data-resume="' + sp + '">닫기</button></div>');
+  });
+  window.addEventListener('resize', draw);
+
+  startDay();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
