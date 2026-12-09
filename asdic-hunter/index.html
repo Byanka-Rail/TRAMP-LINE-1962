@@ -12228,6 +12228,18 @@ function updateRescueShip(dt) {
     R.baseHeading = b; R.baseSpeed = spd;
     if (R.navAvoid && G.time <= R.navAvoid.until) { b = R.navAvoid.heading; spd = Math.min(spd, R.navAvoid.speed); }
     else R.navAvoid = null;
+    /* v31.42 — 구조선은 호위함에 길을 내준다.
+       R-1의 목표점(대기 슬롯·생존자)이 자함 근처에 잡히면 두 함이 서로를 보며 동시에 피하다가
+       드물게 접촉해 임무가 0점으로 끝났다(에이스 전자동 84판 중 2판). 자함이 320m 안에서
+       가까워지는 중이면 R-1이 속력을 줄여 멈춘다 — 멈춘 배는 자동조함이 여유 있게 피한다. */
+    if (G.ship) {
+      const ox = G.ship.x - R.x, oy = G.ship.y - R.y, od = Math.hypot(ox, oy);
+      if (od < 320 && od > 1) {
+        const ovx = Math.sin(d2r(G.ship.heading)) * G.ship.speed * KNOT - Math.sin(d2r(R.heading)) * R.speed;
+        const ovy = Math.cos(d2r(G.ship.heading)) * G.ship.speed * KNOT - Math.cos(d2r(R.heading)) * R.speed;
+        if ((ox * ovx + oy * ovy) / od < -0.2) spd = 0;
+      }
+    }
     /* v31.27 — R-1도 실제 함선처럼 유한한 선회율로 명령침로를 따라간다.
        이전에는 목표점/충돌회피 침로가 바뀌는 즉시 heading을 통째로 덮어써서 작은 판단 변화가
        화면상 좌우 진동으로 보였다. 구조선은 약 0.85°/s로 선회하고 속력도 완만하게 추종한다. */
