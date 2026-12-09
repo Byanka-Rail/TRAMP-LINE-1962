@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: ASDIC HUNTER v31.45 「TIDY START」 — 시작 화면 정리(배우기 2열 타일·초계 카드 압축·만들기 버튼 통일) // 이전: v31.44 「BEARING CUTS」 — 방위 컷 연습 추가 · 시작 옵션 "방위 측정: 수동 컷"(반향은 다이얼 방위, 컷으로 가운데) // 이전: v31.43 「INTERCEPT CLASS」 — 임검침로 교실(방위끌림·계산법·연습) 추가 · 표적 탭 임검침로를 실제 충돌침로로 계산 // 이전: v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
+<!-- BUILD: ASDIC HUNTER v31.46 「BIG TRR × CREW VOICES」 — 표적 탭 TRR 카운트다운 · 승조원 대사 변주 · 자동 핑 빈손 보고 줄임 // 이전: v31.45 「TIDY START」 — 시작 화면 정리(배우기 2열 타일·초계 카드 압축·만들기 버튼 통일) // 이전: v31.44 「BEARING CUTS」 — 방위 컷 연습 추가 · 시작 옵션 "방위 측정: 수동 컷"(반향은 다이얼 방위, 컷으로 가운데) // 이전: v31.43 「INTERCEPT CLASS」 — 임검침로 교실(방위끌림·계산법·연습) 추가 · 표적 탭 임검침로를 실제 충돌침로로 계산 // 이전: v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
 
 <html lang="ko">
 <head>
@@ -11037,7 +11037,7 @@ function fireActivePing(isAuto) {
   // 첫 훈련 핑만 확정 반향. 이후에는 기존 확률 판정으로 복귀한다.
   const chance = assistNow ? 1 : Math.max(0, bestC);
   if (assistNow) { so.contactDegraded = false; so.contactBlind = false; G.trainingAssist.firstPingContactPending = false; G.trainingAssist.awaitingEcho = G.time; }
-  if (!(range >= HARD_ECHO_FLOOR && Math.random() < chance)) { so.pings.push({ fireT: G.time, arriveT: G.time + travel, hit: false, resolved: false, shipX: ship.x, shipY: ship.y }); return; }
+  if (!(range >= HARD_ECHO_FLOOR && Math.random() < chance)) { so.pings.push({ fireT: G.time, arriveT: G.time + travel, hit: false, resolved: false, shipX: ship.x, shipY: ship.y, auto: !!isAuto }); return; }
   if (bestGhost) {
     /* 제자리에 멈춘 기포 덩어리 — 도플러가 없고 거리도 줄지 않는다.
        접촉으로는 잡히지만 TRR 사격해는 끝내 나오지 않는다. */
@@ -11157,7 +11157,7 @@ function updateSonar(dt) {
       } else {
         /* v31.19: 한 번의 NO ECHO는 '접촉 상실'이 아니다. 접촉 목록이 실제 LOST로
            전이할 때만 updateContacts()가 부관 재접촉 대사를 낸다. */
-        say('noEcho', 'sonar', TT('crew.line.noEcho'), 3);
+        say('noEcho', 'sonar', TT('crew.line.noEcho'), p.auto ? 14 : 1.5);   /* v31.46 자동 탐색 핑의 빈손 보고는 14초에 한 번 */
       }
     }
   }
@@ -14174,7 +14174,16 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
     if (G.auto.sonar) setStation('sonar', false);
     stopAutoSearch();
     G.sonar.trainedBearing = norm360(G.sonar.trainedBearing + delta);
-    crewSayT('aim', '음탐사', (delta < 0) ? TT('crew.line.aim.a') : TT('crew.line.aim.b'), 1.2);
+    if (delta) {
+      const n = Math.round(Math.abs(delta) * 10) / 10;
+      let line;
+      if (n === 5) line = (delta < 0) ? TT('crew.line.aim.a') : TT('crew.line.aim.b');
+      else { const lg = (window.I18N && window.I18N.lang) || 'ko';
+        line = lg === 'ko' ? ('헤드 ' + (delta < 0 ? '좌현 ' : '우현 ') + n + '도.')
+             : lg === 'ja' ? ('ヘッド' + (delta < 0 ? '左' : '右') + n + '度。')
+             : ('Head ' + n + (n === 1 ? ' degree ' : ' degrees ') + (delta < 0 ? 'port.' : 'starboard.')); }
+      crewSayT('aim', '음탐사', line, 1.2);
+    }
   }
   window.__nudgeBearing = nudgeBearing;   /* v31.44 컷 줄의 1° 조정 */
   document.getElementById('aimLeftBtn').addEventListener('click', () => nudgeBearing(-5));
@@ -15749,7 +15758,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
     }
     panel.classList.remove('nosig');
     document.getElementById('tsBrg').textContent = t.bearing.toFixed(0).padStart(3, '0') + '°';
-    document.getElementById('tsRng').textContent = (t.range / 0.9144).toFixed(0) + 'y';
+    document.getElementById('tsRng').textContent = RNG(t.range);
     document.getElementById('tsDep').textContent = (G._depthBand === '미상' || !G._depthBand) ? TT('target.depthBand.unknown') : (G._depthConf >= 0.6 ? TT('target.depthEstBand', { band: depthBandLabel(G._depthBand), depth: Math.round(G._depthEstimate / 10) * 10 }) : depthBandLabel(G._depthBand) + '?');
     document.getElementById('tsCrs').textContent = (t.course == null) ? '---°' : t.course.toFixed(0).padStart(3, '0') + '°';
     document.getElementById('tsSpd').textContent = t.speed ? t.speed.toFixed(1) + 'kn' : '--kn';
@@ -29359,6 +29368,154 @@ body.cut-mode #cutRow{ display:block; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', entries); else entries();
   try { window.addEventListener('i18n:changed', texts); document.addEventListener('i18n:changed', texts); } catch (e) {}
   window.CutClass = { open, close, state: st, gain };
+})();
+</script>
+
+<style id="trr-big-css">
+/* v31.46 표적 탭 TRR 카운트다운 — 투하·전방 발사까지 남은 시간을 크게 */
+#trrBig{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0 8px; }
+#trrBig .tb{ border:1px solid var(--steel,#33413b); border-radius:7px; padding:6px 10px 7px; background:rgba(10,16,13,0.55); min-height:66px;
+  display:flex; flex-direction:column; justify-content:center; transition:background .15s, border-color .15s; }
+#trrBig .tl{ font-size:11px; color:var(--paper-dim,#7f9a8d); letter-spacing:.5px; display:flex; justify-content:space-between; gap:6px; white-space:nowrap; }
+#trrBig .tl i{ font-style:normal; opacity:.85; }
+#trrBig .tv{ font-family:'Share Tech Mono',monospace; font-size:34px; line-height:1.05; color:var(--paper-dim,#7f9a8d); white-space:nowrap; }
+#trrBig .tv small{ font-size:15px; margin-left:2px; }
+#trrBig .tb.idle .tv{ font-size:16px; line-height:1.4; opacity:.75; }
+#trrBig .tb.track .tv{ color:var(--paper,#cfe6d8); }
+#trrBig .tb.soon{ border-color:var(--amber,#ffb020); background:rgba(255,176,32,0.08); }
+#trrBig .tb.soon .tv{ color:var(--amber,#ffb020); }
+#trrBig .tb.fire{ border-color:#ff5a50; background:rgba(255,90,80,0.22); animation:trrBigBlink .5s steps(2,end) infinite; }
+#trrBig .tb.fire .tv{ color:#ffd2cc; }
+#trrBig .tb.late .tv{ color:#ff8a80; font-size:20px; line-height:1.3; }
+@keyframes trrBigBlink{ 50%{ background:rgba(255,90,80,0.05); } }
+body.reduce-flash #trrBig .tb.fire{ animation:none; }
+@media (max-width:370px){ #trrBig .tv{ font-size:29px; } }
+</style>
+<script id="trr-big-js">
+/* v31.46 — 표적 탭 TRR 카운트다운 + 승조원 대사 변주
+   1) 카운트다운: 빠른 조작 줄과 같은 근거(자동 무장이면 TRR 잠금 시각, 수동이면 플로터 정렬 시각)를 쓴다.
+   2) 대사: 자주 반복되는 승조원 대사 몇 가지에 같은 뜻의 다른 표현을 섞는다(직전과 같은 문장은 피함).
+      원문도 후보에 남기고, 자리표시자({p1} 등)는 원문과 같다. 일본어는 변주 없이 원문만 쓴다. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const lang = () => { try { return (window.I18N && window.I18N.lang) || 'ko'; } catch (e) { return 'ko'; } };
+  const L10 = {
+    ko: { dc: '폭뢰 투하', hh: '헤지호그', auto: '자동', manual: '수동', none: '해 없음', fire: '투하!', fireHh: '발사!', late: '지남', doneDc: '투하함', doneHh: '발사함', reload: '재장전', empty: '탄 없음', plot: '플로터 정렬 필요' },
+    en: { dc: 'DC DROP', hh: 'HEDGEHOG', auto: 'auto', manual: 'manual', none: 'no solution', fire: 'DROP!', fireHh: 'FIRE!', late: 'passed', doneDc: 'dropped', doneHh: 'fired', reload: 'reload', empty: 'empty', plot: 'align plotter' },
+    ja: { dc: '爆雷投下', hh: 'ヘッジホッグ', auto: '自動', manual: '手動', none: '解なし', fire: '投下！', fireHh: '発射！', late: '経過', doneDc: '投下済', doneHh: '発射済', reload: '再装填', empty: '弾なし', plot: 'プロッター整列' }
+  };
+  const W = k => (L10[lang()] || L10.en)[k];
+
+  /* ───── 1. TRR 카운트다운 ───── */
+  function build() {
+    if ($('trrBig')) return true;
+    const head = document.querySelector('#tgtPanel .tshead'); if (!head) return false;
+    const box = document.createElement('div'); box.id = 'trrBig';
+    box.innerHTML = '<div class="tb idle" id="trrBigDc"><div class="tl"><span data-k="dc"></span><i></i></div><div class="tv">—</div></div>' +
+                    '<div class="tb idle" id="trrBigHh"><div class="tl"><span data-k="hh"></span><i></i></div><div class="tv">—</div></div>';
+    head.parentNode.insertBefore(box, head.nextSibling);
+    return true;
+  }
+  function paint(el, label, mode, at, now, extra, fireWord) {
+    el.querySelector('[data-k]').textContent = label;
+    el.querySelector('i').textContent = mode;
+    const tv = el.querySelector('.tv');
+    let cls = 'idle', html = extra || W('none');
+    const rem = (at != null && isFinite(at)) ? at - now : null;
+    if (extra && extra.done) { cls = 'track'; html = extra.done; }
+    else if (!extra && rem != null && rem > -4 && rem <= 90) {
+      if (rem <= -0.6) { cls = 'late'; html = W('late'); }
+      else if (rem <= 2.5) { cls = 'fire'; html = rem <= 0.5 ? fireWord : rem.toFixed(1) + '<small>s</small>'; }
+      else if (rem <= 15) { cls = 'soon'; html = rem.toFixed(1) + '<small>s</small>'; }
+      else { cls = 'track'; html = Math.ceil(rem) + '<small>s</small>'; }
+    }
+    if (el.dataset.cls !== cls) { el.className = 'tb ' + cls; el.dataset.cls = cls; }
+    if (tv.innerHTML !== html) tv.innerHTML = html;
+  }
+  const shot = { g: null, dc: 0, hh: 0, dcT: -99, hhT: -99 };
+  setInterval(function () {
+    if (!build()) return;
+    let g; try { g = G; } catch (e) { return; }
+    if (!g || !g.weapons || !g.trr) return;
+    const w = g.weapons, now = g.time, manual = !(g.auto && g.auto.weapons);
+    const mode = manual ? W('manual') : W('auto');
+    /* 방금 투하·발사했으면 '지남' 대신 '투하함/발사함'을 몇 초 보인다 */
+    const sd = (g.stats && g.stats.dcDropped) || 0, sh = (g.stats && g.stats.hhFired) || 0;
+    if (shot.g !== g) { shot.g = g; shot.dc = sd; shot.hh = sh; shot.dcT = shot.hhT = -99; }
+    if (sd > shot.dc) shot.dcT = now; if (sh > shot.hh) shot.hhT = now; shot.dc = sd; shot.hh = sh;
+    const dcDone = now - shot.dcT < 6 ? { done: W('doneDc') } : null, hhDone = now - shot.hhT < 6 ? { done: W('doneHh') } : null;
+    const dcAt = manual ? (g.trr.plotterAligned ? g.trr.plotterManualFire : null) : g.trr.lockedFire;
+    const hhAt = manual ? (g.trr.plotterAligned ? g.trr.plotterManualHhFire : null) : g.trr.hhLockedFire;
+    const plotHint = manual && !g.trr.plotterAligned && (g.trr.lockedFire != null || g.trr.hhLockedFire != null) ? W('plot') : null;
+    paint($('trrBigDc'), W('dc'), mode, dcAt, now, dcDone || (w.dcAmmo <= 0 ? W('empty') : plotHint), W('fire'));
+    const cd = w.hhReloadUntil - now;
+    paint($('trrBigHh'), W('hh'), mode, hhAt, now,
+      hhDone || (w.hhAmmo <= 0 ? W('empty') : (cd > 0 ? W('reload') + ' ' + Math.ceil(cd) + '<small>s</small>' : plotHint)), W('fireHh'));
+  }, 100);
+
+  /* ───── 2. 대사 변주 ───── */
+  const V = {
+    'crew.line.noEcho': {
+      ko: ['반향 없습니다.', '핑 귀환 없음.', '빈 바다입니다. 반향 없음.', '아무것도 안 돌아옵니다.', '반향 없음 — 계속 찾겠습니다.', '조용합니다. 반향 없음.', '물소리뿐입니다.'],
+      en: ['No echo.', 'Nothing back.', 'Empty water — no echo.', 'No return on that one.', 'No echo — still searching.', 'Quiet. No echo.', 'Just water noise.'] },
+    'crew.line.echo': {
+      ko: ['접촉! 방위 {p1}°, 거리 {p2}, 도플러 {p3}.', '반향 확인 — {p1}°, {p2}. 도플러 {p3}!', '방위 {p1}°에 반향! 거리 {p2}, 도플러 {p3}.', '잡았습니다! {p1}°, {p2}, 도플러 {p3}.', '에코 {p1}°, 거리 {p2} — 도플러 {p3}.'],
+      en: ['Contact! Bearing {p1}°, range {p2}, doppler {p3}.', 'Echo confirmed — {p1}°, {p2}. Doppler {p3}!', 'Echo on {p1}°! Range {p2}, doppler {p3}.', 'Got him! {p1}°, {p2}, doppler {p3}.', 'Echo {p1}°, range {p2} — doppler {p3}.'] },
+    'crew.line.exAmb': {
+      ko: ['각 부서 보고 이상 없음. 상선 {p1}척 대열 유지 중입니다.', '선단 상선 {p1}척 위치 확인했습니다. 함 상태 양호.', '기관·무장·통신 이상 무. 상선 {p1}척 건재.', '선단 대열 유지 중 — 상선 {p1}척.'],
+      en: ['All departments report normal. {p1} merchants holding station.', '{p1} merchants accounted for. Ship in good order.', 'Engines, weapons, radio all normal. {p1} merchants afloat.', 'Convoy holding formation — {p1} merchants.'] },
+    'crew.line.gunAmb': {
+      ko: ['포반 대기. 놈이 떠오르면 바로 쏩니다.', '3인치포 장전 완료, 부상 표적 대기 중.', '함포 준비 끝 — 잠망경만 보여도 쏘겠습니다.', '포반 이상 무. 수면 감시 계속합니다.'],
+      en: ['Gun crew ready. If he comes up, we fire.', '3-inch loaded, waiting for a surfaced target.', 'Gun\'s ready — show us a periscope and we\'ll shoot.', 'Gun crew all well. Watching the surface.'] },
+    'crew.line.capAmb1': {
+      ko: ['접촉을 붙잡고 있어라. 놓치면 처음부터다.', '놈은 아직 거기 있다. 계속 따라붙어.', '음탐, 귀 떼지 마라.', '접촉 유지. 서두르지 말고 정확하게.', '이번엔 놓치지 않는다.'],
+      en: ['Keep hold of him. Lose him and we start over.', 'He\'s still there. Stay on him.', 'Sonar, don\'t take your ears off him.', 'Hold contact. Steady, not hasty.', 'Not losing him this time.'] },
+    'crew.line.capAmb2': {
+      ko: ['어딘가 숨어 있다. 귀를 세워라.', '조용할 때가 제일 위험하다.', '놈은 선단을 노린다. 눈 떼지 마라.', '견시, 잠망경 물보라 잘 봐라.', '아직 끝나지 않았다. 계속 찾는다.'],
+      en: ['He\'s hiding somewhere. Ears open.', 'Quiet is when it\'s most dangerous.', 'He\'s after the convoy. Keep watching.', 'Lookouts, watch for a periscope feather.', 'It\'s not over. Keep looking.'] },
+    'crew.line.dBand': {
+      ko: ['접촉 {p1}, 심도는 {p2}로 보입니다. 정확한 값은 아직 모릅니다.', '{p1} 심도 추정 {p2} — 확신은 없습니다.', '접촉 {p1} — 반향으로 보아 {p2}입니다(추정).'],
+      en: ['Contact {p1} looks {p2}. No firm figure yet.', '{p1} depth estimate {p2} — not certain.', 'Contact {p1} — echo character says {p2} (estimate).'] },
+    'crew.line.helmRecall': {
+      ko: ['선단과 거리가 벌어졌습니다. 돌아갑니다.', '너무 나왔습니다 — 선단 쪽으로 붙겠습니다.', '호위 위치 이탈. 선단으로 복귀합니다.'],
+      en: ['We\'ve opened from the convoy. Turning back.', 'Too far out — closing the convoy.', 'Off our escort station. Returning to the convoy.'] },
+    'crew.line.autoDepth': {
+      ko: ['신관 {p1}미터 장전!', '폭뢰 신관 {p1}미터로 맞춥니다.', '심도 {p1}미터 — 신관 조정 완료.'],
+      en: ['Fuzes set {p1} meters!', 'Setting depth charges to {p1} meters.', 'Depth {p1} meters — fuzes adjusted.'] },
+    'crew.line.helmAcq': {
+      ko: ['침로 잡습니다 — 접촉 예상 위치로!', '접촉 쪽으로 돌립니다!', '추정 위치로 향합니다!'],
+      en: ['Coming round for the contact!', 'Turning toward the contact!', 'Heading for the estimated position!'] },
+    'crew.line.blind': {
+      ko: ['너무 가깝습니다 — 반향이 흐려집니다!', '근접 사각입니다. 반향 믿기 어렵습니다!'],
+      en: ['Too close — echoes are smearing!', 'Inside the blind zone. Echoes unreliable!'] },
+    'crew.line.ping': {
+      ko: ['핑! 방위 {p1}°.', '{p1}° 방향 발신!', '발신 — 방위 {p1}°.'],
+      en: ['Ping! Bearing {p1}°.', 'Transmitting on {p1}°!', 'Ping away — {p1}°.'] },
+    'crew.line.pingCd': {
+      ko: ['아직 반향 기다리는 중입니다!', '잠시만요, 재발신 준비!'],
+      en: ['Still waiting on the last ping!', 'Stand by — recycling!'] }
+  };
+  const fill = (s, a) => { if (a && typeof a === 'object') for (const n in a) s = s.split('{' + n + '}').join(a[n]); return s; };
+  const lastPick = {};
+  function wrap() {
+    const base = window.TT;
+    if (typeof base !== 'function' || base.__variants) return;
+    const tt = function (key, a, b) {
+      const set = V[key], pool0 = set && set[lang()];
+      if (!pool0) return base(key, a, b);
+      const orig = base(key, a, b);
+      const pool = [orig].concat(pool0.map(s => fill(s, a)));
+      let i = Math.floor(Math.random() * pool.length);
+      if (pool.length > 1 && i === lastPick[key]) i = (i + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+      lastPick[key] = i;
+      return pool[i];
+    };
+    tt.__variants = true;
+    window.TT = tt;
+  }
+  wrap();
+  window.__crewVariants = V;
 })();
 </script>
 
