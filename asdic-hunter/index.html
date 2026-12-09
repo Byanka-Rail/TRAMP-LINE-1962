@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: ASDIC HUNTER v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
+<!-- BUILD: ASDIC HUNTER v31.43 「INTERCEPT CLASS」 — 임검침로 교실(방위끌림·계산법·연습) 추가 · 표적 탭 임검침로를 실제 충돌침로로 계산 // 이전: v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
 
 <html lang="ko">
 <head>
@@ -11735,7 +11735,22 @@ function updateTMA() {
   if (hits.length >= 2) { const n = hits.length, P = hits.map(wp); let st = 0, sx = 0, sy = 0; for (const p of P) { st += p.t; sx += p.x; sy += p.y; } const mt = st / n, mx = sx / n, my = sy / n; let den = 0, nx = 0, ny = 0; for (const p of P) { const d = p.t - mt; den += d * d; nx += d * (p.x - mx); ny += d * (p.y - my); } if (den > 1e-6) { vel = { x: nx / den, y: ny / den }; spd = Math.hypot(vel.x, vel.y); if (spd > 0.2) course = norm360(r2d(Math.atan2(vel.x, vel.y))); } }
   let drift = 0; if (hits.length >= 2) { const a = hits[hits.length - 2], b = hits[hits.length - 1]; drift = angleDiff(a.bearing, b.bearing) / Math.max(1, b.t - a.t); }
   const age = G.time - pN.t, proj = Math.min(age, 40), fx = pN.x + vel.x * proj, fy = pN.y + vel.y * proj;
-  G.tma = { bearing: bearing(G.ship.x, G.ship.y, pN.x, pN.y), range: dist(G.ship.x, G.ship.y, pN.x, pN.y), course, speed: spd / KNOT, drift, intercept: bearing(G.ship.x, G.ship.y, fx, fy), pos: { x: fx, y: fy }, valid: true, fresh: age < 25, depthEstimate: G._depthEstimate };
+  /* v31.43 — 임검침로를 이름 그대로 '충돌침로'로 계산한다.
+     종전 값은 표적 추정 현재위치를 향한 방위였다(표적이 움직이면 뒤를 쫓는 침로가 된다).
+     표적 추정 위치 P, 추정 속도 v, 자함 속력 So 에서 |P + v·t| = So·t 를 풀어 만나는 점의 방위를 낸다.
+     해가 없으면(자함이 느리거나 정지) 종전처럼 추정 위치의 방위로 떨어진다. */
+  let icept = bearing(G.ship.x, G.ship.y, fx, fy);
+  {
+    const px = fx - G.ship.x, py = fy - G.ship.y, so = G.ship.speed * KNOT;
+    if (so > 1 && spd > 0.2) {
+      const qa = vel.x * vel.x + vel.y * vel.y - so * so, qb = 2 * (px * vel.x + py * vel.y), qc = px * px + py * py;
+      let tt = null;
+      if (Math.abs(qa) < 1e-6) { if (qb < -1e-6) tt = -qc / qb; }
+      else { const disc = qb * qb - 4 * qa * qc; if (disc >= 0) { const r1 = (-qb - Math.sqrt(disc)) / (2 * qa), r2 = (-qb + Math.sqrt(disc)) / (2 * qa); const c = [r1, r2].filter(v => v > 0); if (c.length) tt = Math.min.apply(null, c); } }
+      if (tt != null && tt < 3600) icept = bearing(0, 0, px + vel.x * tt, py + vel.y * tt);
+    }
+  }
+  G.tma = { bearing: bearing(G.ship.x, G.ship.y, pN.x, pN.y), range: dist(G.ship.x, G.ship.y, pN.x, pN.y), course, speed: spd / KNOT, drift, intercept: icept, pos: { x: fx, y: fy }, valid: true, fresh: age < 25, depthEstimate: G._depthEstimate };
 }
 
 function kGunRadialShot(lat) {
@@ -28501,6 +28516,409 @@ body.drt-expanded #quickAct, body.scope-expanded #quickAct{ display:none; }
 @media (max-height:700px){ html body #logstrip{ height:58px; } #quickAct{ padding:3px 8px; } #quickAct button{ min-height:40px; } }
 html body #dScale, html body #dTime, html body #dFilter, html body #dCam, html body #dPassive, html body #dExpand{ min-height:36px; }
 </style>
+<style id="intercept-class-css">
+/* ── v31.43 임검침로 교실 ── */
+#icOverlay{ position:fixed; inset:0; z-index:9000; display:none; background:rgba(3,6,5,0.96); color:var(--paper,#cfe6d8);
+  font-family:'Share Tech Mono',monospace; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+#icOverlay.show{ display:block; }
+#icBox{ max-width:480px; margin:0 auto; padding:10px 12px calc(24px + env(safe-area-inset-bottom,0px)); }
+#icHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:env(safe-area-inset-top,0px); }
+#icHead h2{ margin:0; font-family:'Bebas Neue',sans-serif; font-weight:normal; letter-spacing:2px; font-size:22px; color:var(--phosphor,#3dffa0); }
+#icClose{ min-width:44px; min-height:44px; background:#171c1e; color:var(--paper,#cfe6d8); border:1px solid var(--steel,#33413b); border-radius:5px; font-size:18px; cursor:pointer; }
+#icTabs{ display:flex; gap:6px; margin:8px 0 10px; }
+#icTabs button{ flex:1 1 0; min-height:44px; background:#141a17; color:var(--paper-dim,#7f9a8d); border:1px solid var(--steel,#33413b); border-radius:5px;
+  font-family:inherit; font-size:13px; cursor:pointer; }
+#icTabs button.on{ color:var(--phosphor,#3dffa0); border-color:var(--phosphor,#3dffa0); background:rgba(61,255,160,0.08); }
+.icPane{ display:none; } .icPane.on{ display:block; }
+.icLead{ font-size:13.5px; line-height:1.6; margin:0 0 8px; }
+.icLead b, .icRule b, .icStep b{ color:var(--amber,#ffb020); font-weight:normal; }
+.icCanvasWrap{ position:relative; background:#e9e3d3; border:1px solid var(--steel,#33413b); border-radius:6px; overflow:hidden; }
+.icCanvasWrap canvas{ display:block; width:100%; height:auto; aspect-ratio:1/0.82; }
+.icRead{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0; }
+.icRead div{ background:#101613; border:1px solid var(--steel,#33413b); border-radius:5px; padding:6px 8px; font-size:11px; color:var(--paper-dim,#7f9a8d); }
+.icRead b{ display:block; font-size:16px; color:var(--paper,#cfe6d8); font-weight:normal; margin-top:2px; white-space:nowrap; }
+.icVerdict{ border-radius:6px; padding:9px 10px; font-size:13.5px; line-height:1.55; margin:8px 0; border:1px solid var(--steel,#33413b); background:#101613; }
+.icVerdict.good{ border-color:var(--phosphor,#3dffa0); color:var(--phosphor,#3dffa0); }
+.icVerdict.warn{ border-color:var(--amber,#ffb020); color:var(--amber,#ffb020); }
+.icVerdict.bad{ border-color:var(--danger,#ff5252); color:#ffb0a8; }
+.icRow{ display:flex; align-items:center; gap:6px; margin:6px 0; }
+.icRow .lbl{ flex:0 0 92px; font-size:12.5px; color:var(--paper-dim,#7f9a8d); }
+.icRow .val{ flex:1 1 auto; text-align:center; font-size:19px; color:var(--paper,#cfe6d8); white-space:nowrap; }
+.icBtn{ min-width:46px; min-height:44px; background:linear-gradient(180deg,#232a2d,#171c1e); color:var(--paper,#cfe6d8);
+  border:1px solid var(--steel,#33413b); border-radius:5px; font-family:inherit; font-size:13px; cursor:pointer; }
+.icBtn:active{ filter:brightness(1.4); }
+.icBtn.go{ width:100%; min-height:48px; font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; color:var(--phosphor,#3dffa0); border-color:var(--phosphor,#3dffa0); }
+.icBtn.alt{ width:100%; color:var(--amber,#ffb020); border-color:#7a5a25; }
+.icRule{ background:#101613; border-left:3px solid var(--amber,#ffb020); padding:8px 10px; font-size:13px; line-height:1.6; margin:8px 0; }
+.icStep{ background:#101613; border:1px solid var(--steel,#33413b); border-radius:6px; padding:8px 10px; margin:6px 0; font-size:13px; line-height:1.6; }
+.icStep .n{ color:var(--phosphor,#3dffa0); margin-right:6px; }
+.icStep .calc{ display:block; color:var(--paper,#cfe6d8); font-size:14.5px; margin-top:2px; }
+.icSin{ display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
+.icSin span{ border:1px solid var(--steel,#33413b); border-radius:4px; padding:3px 7px; font-size:12px; color:var(--paper-dim,#7f9a8d); }
+.icSin span b{ color:var(--paper,#cfe6d8); font-weight:normal; }
+.icGiven{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; }
+.icGiven div{ background:#101613; border:1px solid var(--steel,#33413b); border-radius:5px; padding:7px 9px; font-size:11.5px; color:var(--paper-dim,#7f9a8d); }
+.icGiven b{ display:block; font-size:19px; color:var(--paper,#cfe6d8); font-weight:normal; margin-top:2px; }
+.icSmall{ font-size:11.5px; color:var(--paper-dim,#7f9a8d); line-height:1.55; margin:6px 0; }
+#icOpenTarget{ display:block; width:100%; min-height:40px; margin-top:8px; background:transparent; color:var(--phosphor,#3dffa0);
+  border:1px dashed var(--phosphor-dim,#1c6b47); border-radius:5px; font-family:'Share Tech Mono',monospace; font-size:12px; cursor:pointer; }
+</style>
+
+<div id="icOverlay" role="dialog" aria-modal="true" aria-labelledby="icTitle">
+  <div id="icBox">
+    <div id="icHead"><h2 id="icTitle"></h2><button id="icClose" type="button" aria-label="close">✕</button></div>
+    <div id="icTabs">
+      <button type="button" data-pane="drift"></button>
+      <button type="button" data-pane="calc"></button>
+      <button type="button" data-pane="drill"></button>
+    </div>
+
+    <div class="icPane" data-pane="drift">
+      <p class="icLead" id="icDriftLead"></p>
+      <div class="icCanvasWrap"><canvas id="icDriftCv" width="720" height="590"></canvas></div>
+      <div class="icRead">
+        <div><span id="icDL1"></span><b id="icDBrg">—</b></div>
+        <div><span id="icDL2"></span><b id="icDRate">—</b></div>
+        <div><span id="icDL3"></span><b id="icDRng">—</b></div>
+      </div>
+      <div class="icRow"><span class="lbl" id="icDL4"></span>
+        <button class="icBtn" type="button" data-dco="-5">◄5°</button><button class="icBtn" type="button" data-dco="-1">◄1°</button>
+        <span class="val" id="icDCo">000°</span>
+        <button class="icBtn" type="button" data-dco="1">1°►</button><button class="icBtn" type="button" data-dco="5">5°►</button></div>
+      <div class="icVerdict" id="icDVerdict"></div>
+      <div class="icRule" id="icDRule"></div>
+      <p class="icSmall" id="icDNote"></p>
+    </div>
+
+    <div class="icPane" data-pane="calc">
+      <p class="icLead" id="icCalcLead"></p>
+      <div id="icCalcInputs"></div>
+      <div id="icCalcSteps"></div>
+      <div class="icCanvasWrap"><canvas id="icCalcCv" width="720" height="590"></canvas></div>
+      <div class="icSin" id="icSin"></div>
+      <div class="icRule" id="icCalcRule"></div>
+    </div>
+
+    <div class="icPane" data-pane="drill">
+      <p class="icLead" id="icDrillLead"></p>
+      <div class="icGiven" id="icGiven"></div>
+      <div class="icRow"><span class="lbl" id="icQL"></span>
+        <button class="icBtn" type="button" data-qco="-10">◄10</button><button class="icBtn" type="button" data-qco="-1">◄1</button>
+        <span class="val" id="icQCo">000°</span>
+        <button class="icBtn" type="button" data-qco="1">1►</button><button class="icBtn" type="button" data-qco="10">10►</button></div>
+      <button class="icBtn go" type="button" id="icGo"></button>
+      <div class="icCanvasWrap" id="icDrillCvWrap" style="display:none;margin-top:8px"><canvas id="icDrillCv" width="720" height="590"></canvas></div>
+      <div class="icVerdict" id="icQVerdict" style="display:none"></div>
+      <div id="icQSteps"></div>
+      <button class="icBtn alt" type="button" id="icNext" style="display:none;margin-top:6px"></button>
+      <p class="icSmall" id="icStreak"></p>
+      <div class="icSin" id="icSin2"></div>
+    </div>
+  </div>
+</div>
+
+<script id="intercept-class-js">
+/* ═══════════════════════════════════════════════════════════════
+   v31.43 임검침로 교실 — 방위끌림과 충돌침로(임검침로)를 익히는 독립 학습 화면.
+   게임 상태를 바꾸지 않는다(열려 있는 동안 시뮬레이션만 잠시 멈춘다).
+   ① 방위끌림: 내 침로를 돌려 가며 방위가 어느 쪽으로 끌리는지 본다.
+   ② 계산법  : 방위·적 침로·적 속력·내 속력, 네 숫자로 침로를 구한다.
+   ③ 연습    : 숫자만 보고 침로를 정해 달려 본다.
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const OV = $('icOverlay'); if (!OV) return;
+  const KO = {
+    title: '임검침로 교실', tabDrift: '① 방위끌림', tabCalc: '② 계산법', tabDrill: '③ 연습',
+    entryTitle: '임검침로 교실', entryDesc: '방위끌림을 읽고, 적함의 숫자(방위·침로·속력)만 보고 적함과 만나는 침로를 구하는 법을 익힙니다. 그림으로 보고, 계산하고, 직접 달려 봅니다.',
+    openTarget: '임검침로 구하는 법 배우기 →',
+    driftLead: '적함이 보이는 <b>방위</b>가 시간이 지나도 그대로인데 <b>거리</b>만 줄어든다면, 두 배는 같은 점에서 만납니다. 이것이 <b>임검침로(충돌침로)</b>입니다. 아래에서 내 침로를 돌려 보세요.',
+    brgNow: '지금 방위', rate: '방위끌림', rng: '거리', myCourse: '내 침로',
+    right: '우현(→)', left: '좌현(←)', perMin: '°/분', steady: '고정',
+    vHit: '방위 고정 · 거리 감소 — 임검침로입니다. 이대로 가면 {t} 뒤 적함과 만납니다.',
+    vRight: '방위가 <b>우현으로</b> 끌립니다. 적함이 내 함수 앞을 가로질러 오른쪽으로 빠져나갑니다 → <b>오른쪽으로 더</b> 트세요. (최근접 {cpa})',
+    vLeft: '방위가 <b>좌현으로</b> 끌립니다. 적함이 내 함수 앞을 가로질러 왼쪽으로 빠져나갑니다 → <b>왼쪽으로 더</b> 트세요. (최근접 {cpa})',
+    vOpen: '거리가 벌어지고 있습니다. 이 침로로는 만나지 못합니다.',
+    driftRule: '<b>규칙 하나.</b> 방위가 끌려가는 쪽으로 침로를 튼다. 끌림이 멈출 때까지. 끌림이 0이 되면 그 침로가 임검침로다.',
+    driftNote: '평행한 회색 선은 20초마다 그은 시선(자함→적함)입니다. 임검침로에서는 이 선들이 서로 평행합니다. 게임에서는 표적 탭의 "방위끌림 ○현 ○°/분"이 같은 값입니다.',
+    calcLead: '끌림을 보며 조금씩 고치는 대신, 적함의 숫자만으로 한 번에 구할 수 있습니다. 값을 바꿔 가며 네 단계를 따라가 보세요. <b>거리는 침로를 바꾸지 않습니다</b> — 걸리는 시간만 바꿉니다.',
+    inB: '적 방위', inCt: '적 침로', inSt: '적 속력', inSo: '내 속력', inR: '거리',
+    s1: '표적각 = 적 침로 − 방위', s1n: '(−180~+180으로 고친다. +면 적이 오른쪽으로, −면 왼쪽으로 가로지른다)',
+    s2: '가로 속력 = 적 속력 × sin(표적각)', s2n: '(시선을 가로지르는 성분. 이만큼을 내가 따라가 줘야 방위가 안 끌린다)',
+    s3: '앞지름각 = asin(가로 속력 ÷ 내 속력)', s3n: '(암산: 작을 때는 60 × 가로 속력 ÷ 내 속력)',
+    s4: '임검침로 = 방위 + 앞지름각',
+    s5: '걸리는 시간 = 거리 ÷ 접근 속력',
+    impossible: '가로 속력({x}kn)이 내 속력({so}kn)보다 큽니다. 어떤 침로로도 방위끌림을 멈출 수 없습니다 — 속력을 올려야 합니다.',
+    noClose: '방위는 고정되지만 거리가 줄지 않습니다(적이 더 빨리 달아난다). 속력을 올려야 합니다.',
+    calcRule: '<b>암산 요령.</b> sin 값 네 개만 외운다(아래). 적이 시선을 직각으로 가로지르면(표적각 ±90°) 가로 속력 = 적 속력 그대로. 내가 적보다 3배 빠르면 앞지름각은 약 20°, 2배면 30°.',
+    drillLead: '그림 없이 숫자만 봅니다. 내 침로를 정하고 <b>출발</b>을 누르세요. 최근접 거리가 {tol} 안이면 임검 성공입니다.',
+    go: '출발', next: '다음 문제', qCourse: '내 침로',
+    qHit: '임검 성공. 최근접 {cpa} · 정답 {ans}° · 내 침로 {mine}° (오차 {err}°)',
+    qMiss: '빗나감. 최근접 {cpa} · 정답 {ans}° · 내 침로 {mine}° (오차 {err}°) — 방위가 {side} 끌렸습니다.',
+    qNone: '이 침로로는 거리가 줄지 않았습니다. 정답 {ans}° · 내 침로 {mine}°',
+    streak: '연속 성공 {n}회 · 최고 {best}회', sideR: '우현으로', sideL: '좌현으로',
+    own: '자함', tgt: '적함', meet: '회합점', min: '분', sec: '초',
+  };
+  const EN = {
+    title: 'Intercept Course Class', tabDrift: '① Bearing drift', tabCalc: '② The sum', tabDrill: '③ Drill',
+    entryTitle: 'Intercept course class', entryDesc: 'Read bearing drift, then work out the course that meets the enemy from its numbers alone (bearing, course, speed). See it, calculate it, then run it.',
+    openTarget: 'Learn how to work out the intercept course →',
+    driftLead: 'If the enemy’s <b>bearing</b> stays the same while the <b>range</b> closes, the two ships arrive at the same point. That is the <b>intercept (collision) course</b>. Turn your own course below and watch.',
+    brgNow: 'Bearing now', rate: 'Bearing drift', rng: 'Range', myCourse: 'Own course',
+    right: 'stbd (→)', left: 'port (←)', perMin: '°/min', steady: 'steady',
+    vHit: 'Bearing steady, range closing — this is the intercept course. You meet the enemy in {t}.',
+    vRight: 'Bearing is drifting <b>to starboard</b>. The enemy crosses your bow and gets away to the right → turn <b>further right</b>. (CPA {cpa})',
+    vLeft: 'Bearing is drifting <b>to port</b>. The enemy crosses your bow and gets away to the left → turn <b>further left</b>. (CPA {cpa})',
+    vOpen: 'Range is opening. You will not meet on this course.',
+    driftRule: '<b>One rule.</b> Turn toward the side the bearing is drifting, until the drift stops. When the drift is zero, that course is the intercept course.',
+    driftNote: 'The grey lines are the line of sight (own ship → enemy) drawn every 20 seconds. On the intercept course they are parallel. In the game, the Target tab’s “bearing drift” readout is this same value.',
+    calcLead: 'Instead of nudging the course while watching the drift, you can get it in one go from the enemy’s numbers. Change the values and follow the four steps. <b>Range does not change the course</b> — only the time it takes.',
+    inB: 'Enemy bearing', inCt: 'Enemy course', inSt: 'Enemy speed', inSo: 'Own speed', inR: 'Range',
+    s1: 'Target angle = enemy course − bearing', s1n: '(bring into −180…+180. Plus: enemy crosses to the right; minus: to the left)',
+    s2: 'Crossing speed = enemy speed × sin(target angle)', s2n: '(the part across the line of sight — you must match it to stop the drift)',
+    s3: 'Lead angle = asin(crossing speed ÷ own speed)', s3n: '(mental: when small, 60 × crossing speed ÷ own speed)',
+    s4: 'Intercept course = bearing + lead angle',
+    s5: 'Time = range ÷ closing speed',
+    impossible: 'Crossing speed ({x} kn) is greater than own speed ({so} kn). No course can stop the drift — you need more speed.',
+    noClose: 'The bearing would hold but the range does not close (the enemy runs faster). You need more speed.',
+    calcRule: '<b>Mental shortcut.</b> Memorise four sine values (below). If the enemy crosses the line of sight at right angles (target angle ±90°), crossing speed = enemy speed. If you are 3× faster the lead is about 20°; 2× faster, 30°.',
+    drillLead: 'Numbers only, no picture. Set your course and press <b>GO</b>. A closest approach inside {tol} counts as an intercept.',
+    go: 'GO', next: 'Next problem', qCourse: 'Own course',
+    qHit: 'Intercept. CPA {cpa} · answer {ans}° · yours {mine}° (error {err}°)',
+    qMiss: 'Missed. CPA {cpa} · answer {ans}° · yours {mine}° (error {err}°) — the bearing drifted {side}.',
+    qNone: 'The range never closed on this course. Answer {ans}° · yours {mine}°',
+    streak: 'Streak {n} · best {best}', sideR: 'to starboard', sideL: 'to port',
+    own: 'OWN', tgt: 'ENEMY', meet: 'MEET', min: 'min', sec: 's',
+  };
+  const lang = () => { try { return (window.I18N && window.I18N.lang) || 'ko'; } catch (e) { return 'ko'; } };
+  const S = (k, v) => { let s = (lang() === 'ko' ? KO : EN)[k]; if (s == null) s = KO[k] || k; if (v) for (const n in v) s = s.split('{' + n + '}').join(v[n]); return s; };
+
+  /* ── 기하 (x=동, y=북, 거리 야드, 속력 노트) ── */
+  const D2R = Math.PI / 180, YPS = 2025.37 / 3600;           // 1kn = 0.5626 yd/s
+  const n360 = a => ((a % 360) + 360) % 360, n180 = a => ((a + 540) % 360) - 180;
+  const p3 = a => String(Math.round(n360(a)) % 360).padStart(3, '0');
+  const vec = (crs, kn) => ({ x: Math.sin(crs * D2R) * kn * YPS, y: Math.cos(crs * D2R) * kn * YPS });
+  const fmtR = yd => { try { if (window.I18N && window.I18N.fmtRangeText) return window.I18N.fmtRangeText(yd * 0.9144); } catch (e) {} return Math.round(yd) + 'y'; };
+  const fmtT = s => { const m = Math.floor(s / 60), r = Math.round(s - m * 60); return (m ? m + S('min') + ' ' : '') + r + S('sec'); };
+  function solve(p) {                                          // p: {B,R,Ct,St,So}
+    const th = n180(p.Ct - p.B), cross = p.St * Math.sin(th * D2R), x = cross / p.So;
+    if (Math.abs(x) > 1) return { th, cross, ok: false, why: 'impossible' };
+    const lead = Math.asin(x) / D2R, closing = p.So * Math.cos(lead * D2R) - p.St * Math.cos(th * D2R);
+    if (closing <= 0.05) return { th, cross, lead, closing, ok: false, why: 'noClose' };
+    return { th, cross, lead, closing, course: n360(p.B + lead), time: p.R / (closing * YPS), ok: true };
+  }
+  function run(p, Co) {                                        // 주어진 내 침로로 달렸을 때
+    const P = { x: Math.sin(p.B * D2R) * p.R, y: Math.cos(p.B * D2R) * p.R }, vt = vec(p.Ct, p.St), vo = vec(Co, p.So);
+    const V = { x: vt.x - vo.x, y: vt.y - vo.y }, v2 = V.x * V.x + V.y * V.y;
+    const tc = v2 > 1e-9 ? -(P.x * V.x + P.y * V.y) / v2 : 0;
+    const at = t => { const o = { x: vo.x * t, y: vo.y * t }, g = { x: P.x + vt.x * t, y: P.y + vt.y * t };
+      return { o, g, rng: Math.hypot(g.x - o.x, g.y - o.y), brg: n360(Math.atan2(g.x - o.x, g.y - o.y) / D2R) }; };
+    const tcpa = Math.max(0, tc), c = at(tcpa);
+    const t1 = Math.max(10, Math.min(60, tcpa * 0.5 || 60));
+    const rate = n180(at(t1).brg - at(0).brg) / t1 * 60;       // °/분 (+ = 우현으로)
+    return { at, tcpa, dcpa: c.rng, rate, closing: tc > 1, P, vt, vo };
+  }
+
+  /* ── 그림 ── */
+  function draw(cv, p, Co, tNow, opt) {
+    const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, o = opt || {}, r = run(p, Co);
+    const tEnd = o.tEnd || 240;
+    ctx.fillStyle = '#e9e3d3'; ctx.fillRect(0, 0, W, H);
+    const pts = [r.at(0).o, r.at(0).g, r.at(tEnd).o, r.at(tEnd).g];
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    for (const q of pts) { minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y); }
+    const span = Math.max(maxX - minX, (maxY - minY) * (W / H), 600) * 1.22, sc = W / span;
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const X = x => W / 2 + (x - cx) * sc, Y = y => H / 2 - (y - cy) * sc;
+    // 격자
+    const stepYd = span > 6000 ? 1000 : span > 2500 ? 500 : 250;
+    ctx.strokeStyle = 'rgba(60,50,30,0.10)'; ctx.lineWidth = 1;
+    for (let gx = Math.floor((cx - span) / stepYd) * stepYd; gx < cx + span; gx += stepYd) { ctx.beginPath(); ctx.moveTo(X(gx), 0); ctx.lineTo(X(gx), H); ctx.stroke(); }
+    for (let gy = Math.floor((cy - span) / stepYd) * stepYd; gy < cy + span; gy += stepYd) { ctx.beginPath(); ctx.moveTo(0, Y(gy)); ctx.lineTo(W, Y(gy)); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(60,50,30,0.55)'; ctx.font = '22px "Share Tech Mono",monospace'; ctx.fillText('N', 16, 30);
+    ctx.fillText(fmtR(stepYd), W - 110, H - 14); ctx.strokeStyle = 'rgba(60,50,30,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(W - 120 - stepYd * sc, H - 22); ctx.lineTo(W - 120, H - 22); ctx.stroke();
+    // 시선(LOS) — 20초마다
+    for (let t = 0; t <= tNow + 0.01; t += 20) { const a = r.at(t);
+      ctx.strokeStyle = 'rgba(40,40,60,0.22)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(a.o.x), Y(a.o.y)); ctx.lineTo(X(a.g.x), Y(a.g.y)); ctx.stroke(); }
+    // 항적
+    const a0 = r.at(0), aN = r.at(tNow);
+    const track = (from, to, col) => { ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(X(from.x), Y(from.y)); ctx.lineTo(X(to.x), Y(to.y)); ctx.stroke(); };
+    const proj = (from, to, col) => { ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.setLineDash([8, 7]); ctx.beginPath(); ctx.moveTo(X(from.x), Y(from.y)); ctx.lineTo(X(to.x), Y(to.y)); ctx.stroke(); ctx.setLineDash([]); };
+    proj(aN.o, r.at(tEnd).o, 'rgba(20,90,60,0.55)'); proj(aN.g, r.at(tEnd).g, 'rgba(150,40,30,0.55)');
+    track(a0.o, aN.o, '#14694a'); track(a0.g, aN.g, '#a3342a');
+    // 지금 시선
+    ctx.strokeStyle = 'rgba(30,50,110,0.85)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X(aN.o.x), Y(aN.o.y)); ctx.lineTo(X(aN.g.x), Y(aN.g.y)); ctx.stroke();
+    const ship = (q, crs, col, label) => { ctx.save(); ctx.translate(X(q.x), Y(q.y)); ctx.rotate(crs * D2R); ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(0, -17); ctx.lineTo(9, 12); ctx.lineTo(-9, 12); ctx.closePath(); ctx.fill(); ctx.restore();
+      ctx.fillStyle = col; ctx.font = '21px "Share Tech Mono",monospace'; ctx.fillText(label, X(q.x) + 14, Y(q.y) - 12); };
+    ship(aN.o, Co, '#14694a', S('own')); ship(aN.g, p.Ct, '#a3342a', S('tgt'));
+    if (o.meet) { const m = r.at(o.meet).g; ctx.strokeStyle = '#805414'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X(m.x), Y(m.y), 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#805414'; ctx.fillText(S('meet'), X(m.x) + 18, Y(m.y) + 26); }
+    return r;
+  }
+
+  /* ── ① 방위끌림 ── */
+  const DEMO = { B: 40, R: 2400, Ct: 270, St: 6, So: 15 };
+  let dCo = 40, dT = 0, raf = null, lastTs = 0, pane = 'drift';
+  function driftTick(ts) {
+    raf = requestAnimationFrame(driftTick);
+    if (!OV.classList.contains('show') || pane !== 'drift') return;
+    const r0 = run(DEMO, dCo), tEnd = Math.min(260, r0.closing ? r0.tcpa * 1.12 + 12 : 200);
+    dT += Math.min(0.1, (ts - lastTs) / 1000 || 0) * 28; lastTs = ts;
+    if (dT > tEnd + 20) dT = 0;
+    const tNow = Math.min(dT, tEnd), r = draw($('icDriftCv'), DEMO, dCo, tNow, { tEnd });
+    const a = r.at(tNow);
+    $('icDBrg').textContent = p3(a.brg) + '°'; $('icDRng').textContent = fmtR(a.rng);
+    const rt = r.rate;
+    $('icDRate').textContent = Math.abs(rt) < 0.25 ? S('steady') : (rt > 0 ? '→ ' : '← ') + Math.abs(rt).toFixed(1) + S('perMin');
+  }
+  function driftStatic() {
+    const r = run(DEMO, dCo), v = $('icDVerdict');
+    $('icDCo').textContent = p3(dCo) + '°';
+    if (!r.closing) { v.className = 'icVerdict bad'; v.innerHTML = S('vOpen'); }
+    else if (Math.abs(r.rate) < 0.25 && r.dcpa < 90) { v.className = 'icVerdict good'; v.innerHTML = S('vHit', { t: fmtT(r.tcpa) }); }
+    else { v.className = 'icVerdict warn'; v.innerHTML = S(r.rate > 0 ? 'vRight' : 'vLeft', { cpa: fmtR(r.dcpa) }); }
+  }
+
+  /* ── ② 계산법 ── */
+  const C = { B: 40, R: 2400, Ct: 270, St: 6, So: 15 };
+  const CIN = [['B', 'inB', 10, 0, 350, v => p3(v) + '°'], ['Ct', 'inCt', 10, 0, 350, v => p3(v) + '°'], ['St', 'inSt', 1, 1, 12, v => v + ' kn'],
+               ['So', 'inSo', 1, 5, 24, v => v + ' kn'], ['R', 'inR', 400, 800, 6000, v => fmtR(v)]];
+  function stepsHtml(p, s) {
+    const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0);
+    let h = '<div class="icStep"><span class="n">1</span>' + S('s1') + '<span class="calc">' + p3(p.Ct) + ' − ' + p3(p.B) + ' = <b>' + sg(s.th) + '°</b></span><span class="icSmall">' + S('s1n') + '</span></div>';
+    h += '<div class="icStep"><span class="n">2</span>' + S('s2') + '<span class="calc">' + p.St + ' × sin(' + sg(s.th) + '°) = ' + p.St + ' × ' + Math.sin(s.th * D2R).toFixed(2) + ' = <b>' + sg(s.cross) + ' kn</b></span><span class="icSmall">' + S('s2n') + '</span></div>';
+    if (!s.ok && s.why === 'impossible') return h + '<div class="icVerdict bad">' + S('impossible', { x: Math.abs(s.cross).toFixed(1), so: p.So }) + '</div>';
+    h += '<div class="icStep"><span class="n">3</span>' + S('s3') + '<span class="calc">asin(' + sg(s.cross) + ' ÷ ' + p.So + ') = <b>' + sg(s.lead) + '°</b></span><span class="icSmall">' + S('s3n') + ' → 60 × ' + (s.cross / p.So).toFixed(2) + ' ≈ ' + sg(60 * s.cross / p.So) + '°</span></div>';
+    if (!s.ok) return h + '<div class="icVerdict bad">' + S('noClose') + '</div>';
+    h += '<div class="icStep"><span class="n">4</span>' + S('s4') + '<span class="calc">' + p3(p.B) + ' ' + (s.lead >= 0 ? '+' : '−') + ' ' + Math.abs(s.lead).toFixed(0) + ' = <b>' + p3(s.course) + '°</b></span></div>';
+    h += '<div class="icStep"><span class="n">5</span>' + S('s5') + '<span class="calc">' + fmtR(p.R) + ' ÷ ' + s.closing.toFixed(1) + ' kn = <b>' + fmtT(s.time) + '</b></span></div>';
+    return h;
+  }
+  function calcRender() {
+    const box = $('icCalcInputs');
+    if (!box.childElementCount) for (const [k, lk, st] of CIN) {
+      const row = document.createElement('div'); row.className = 'icRow';
+      row.innerHTML = '<span class="lbl" data-l="' + lk + '"></span><button class="icBtn" type="button" data-k="' + k + '" data-d="' + (-st) + '">−</button><span class="val" data-v="' + k + '"></span><button class="icBtn" type="button" data-k="' + k + '" data-d="' + st + '">+</button>';
+      box.appendChild(row);
+    }
+    for (const [k, lk, , , , f] of CIN) { box.querySelector('[data-l="' + lk + '"]').textContent = S(lk); box.querySelector('[data-v="' + k + '"]').textContent = f(C[k]); }
+    const s = solve(C);
+    $('icCalcSteps').innerHTML = stepsHtml(C, s);
+    const co = s.ok ? s.course : C.B, tEnd = s.ok ? Math.min(900, s.time) : 200;
+    draw($('icCalcCv'), C, co, 0, { tEnd, meet: s.ok ? s.time : 0 });
+  }
+
+  /* ── ③ 연습 ── */
+  const TOL = 100;                                              // 야드
+  let Q = null, qCo = 0, qBusy = false, qDone = false;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function newQ() {
+    for (let i = 0; i < 200; i++) {
+      const p = { B: Math.floor(Math.random() * 72) * 5, R: pick([1600, 2000, 2400, 3000]), Ct: Math.floor(Math.random() * 36) * 10, St: pick([3, 4, 5, 6, 7]), So: pick([12, 15, 18]) };
+      const s = solve(p);
+      if (s.ok && Math.abs(s.th) >= 30 && Math.abs(s.th) <= 150 && Math.abs(s.lead) >= 6 && s.time < 600) { Q = p; Q.sol = s; break; }
+    }
+    qCo = Q.B; qDone = false;
+    $('icGiven').innerHTML = [['inB', p3(Q.B) + '°'], ['inR', fmtR(Q.R)], ['inCt', p3(Q.Ct) + '°'], ['inSt', Q.St + ' kn'], ['inSo', Q.So + ' kn']]
+      .map(([k, v]) => '<div>' + S(k) + '<b>' + v + '</b></div>').join('');
+    $('icDrillCvWrap').style.display = 'none'; $('icQVerdict').style.display = 'none'; $('icNext').style.display = 'none'; $('icQSteps').innerHTML = '';
+    $('icGo').style.display = ''; $('icQCo').textContent = p3(qCo) + '°'; streakShow();
+  }
+  function streakGet() { try { return JSON.parse(localStorage.getItem('asdicIcStreak') || '{}'); } catch (e) { return {}; } }
+  function streakShow() { const s = streakGet(); $('icStreak').textContent = S('streak', { n: s.n || 0, best: s.best || 0 }); }
+  function launch() {
+    if (qBusy || qDone || !Q) return; qBusy = true;
+    const r = run(Q, qCo), tEnd = r.closing ? Math.min(700, r.tcpa) : 240, cv = $('icDrillCv');
+    $('icDrillCvWrap').style.display = ''; $('icGo').style.display = 'none';
+    const t0 = performance.now(), DUR = 3200;
+    (function anim(ts) {
+      const k = Math.min(1, (ts - t0) / DUR); draw(cv, Q, qCo, tEnd * k, { tEnd: Math.max(tEnd, 60) });
+      if (k < 1) return requestAnimationFrame(anim);
+      qBusy = false; qDone = true;
+      const err = n180(qCo - Q.sol.course), v = $('icQVerdict'), hit = r.closing && r.dcpa <= TOL;
+      const args = { cpa: fmtR(r.dcpa), ans: p3(Q.sol.course), mine: p3(qCo), err: (err >= 0 ? '+' : '−') + Math.abs(err).toFixed(0), side: S(r.rate > 0 ? 'sideR' : 'sideL') };
+      v.style.display = ''; v.className = 'icVerdict ' + (hit ? 'good' : 'bad');
+      v.innerHTML = S(!r.closing ? 'qNone' : hit ? 'qHit' : 'qMiss', args);
+      $('icQSteps').innerHTML = stepsHtml(Q, Q.sol); $('icNext').style.display = '';
+      const s = streakGet(); s.n = hit ? (s.n || 0) + 1 : 0; s.best = Math.max(s.best || 0, s.n);
+      try { localStorage.setItem('asdicIcStreak', JSON.stringify(s)); } catch (e) {}
+      streakShow();
+    })(t0);
+  }
+
+  /* ── 틀 ── */
+  function sinChips(id) { $(id).innerHTML = [[30, '0.5'], [45, '0.7'], [60, '0.87'], [90, '1.0']].map(([a, v]) => '<span>sin ' + a + '° = <b>' + v + '</b></span>').join('') + '<span>sin(180°−x) = sin x</span>'; }
+  function texts() {
+    $('icTitle').textContent = S('title');
+    const tb = $('icTabs').querySelectorAll('button'); tb[0].textContent = S('tabDrift'); tb[1].textContent = S('tabCalc'); tb[2].textContent = S('tabDrill');
+    $('icDriftLead').innerHTML = S('driftLead'); $('icDL1').textContent = S('brgNow'); $('icDL2').textContent = S('rate'); $('icDL3').textContent = S('rng'); $('icDL4').textContent = S('myCourse');
+    $('icDRule').innerHTML = S('driftRule'); $('icDNote').textContent = S('driftNote');
+    $('icCalcLead').innerHTML = S('calcLead'); $('icCalcRule').innerHTML = S('calcRule');
+    $('icDrillLead').innerHTML = S('drillLead', { tol: fmtR(TOL) }); $('icQL').textContent = S('qCourse'); $('icGo').textContent = S('go'); $('icNext').textContent = S('next');
+    sinChips('icSin'); sinChips('icSin2');
+    const e1 = $('icOpenStart'); if (e1) { e1.querySelector('.dt').textContent = S('entryTitle'); e1.querySelector('.dd').textContent = S('entryDesc'); }
+    const e2 = $('icOpenTarget'); if (e2) e2.textContent = S('openTarget');
+  }
+  function show(name) {
+    pane = name;
+    OV.querySelectorAll('#icTabs button').forEach(b => b.classList.toggle('on', b.dataset.pane === name));
+    OV.querySelectorAll('.icPane').forEach(p => p.classList.toggle('on', p.dataset.pane === name));
+    if (name === 'drift') { dT = 0; driftStatic(); }
+    if (name === 'calc') calcRender();
+    if (name === 'drill' && !Q) newQ();
+    OV.scrollTop = 0;
+  }
+  let paused = false;
+  function open(name) {
+    texts(); OV.classList.add('show');
+    try { if (window.G && window.G.running) { window.G.running = false; paused = true; } } catch (e) {}
+    show(name || 'drift');
+    if (!raf) raf = requestAnimationFrame(driftTick);
+  }
+  function close() {
+    OV.classList.remove('show');
+    try { if (paused && window.G && !window.G.outcome) window.G.running = true; } catch (e) {}
+    paused = false;
+  }
+  window.InterceptClass = { open, close, solve, run };
+
+  $('icClose').addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && OV.classList.contains('show')) close(); });
+  $('icTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.pane); });
+  OV.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.dco) { dCo = n360(dCo + (+b.dataset.dco)); dT = 0; driftStatic(); }
+    else if (b.dataset.k) { const k = b.dataset.k, def = CIN.find(c => c[0] === k); let v = C[k] + (+b.dataset.d);
+      if (k === 'B' || k === 'Ct') v = n360(v); else v = Math.max(def[3], Math.min(def[4], v)); C[k] = v; calcRender(); }
+    else if (b.dataset.qco) { if (!qDone && !qBusy) { qCo = n360(qCo + (+b.dataset.qco)); $('icQCo').textContent = p3(qCo) + '°'; } }
+    else if (b.id === 'icGo') launch();
+    else if (b.id === 'icNext') newQ();
+  });
+
+  /* ── 진입점: 시작 화면 '배우기' 카드 + 표적 탭 ── */
+  function entries() {
+    try {
+      const so = $('startOverlay'), anchor = so && (so.querySelector('.diffcard[data-diff="training"]') || so.querySelector('.diffcard'));
+      if (so && anchor && !$('icOpenStart')) {
+        const c = document.createElement('div'); c.className = 'diffcard'; c.id = 'icOpenStart'; c.setAttribute('role', 'button'); c.tabIndex = 0;
+        c.innerHTML = '<div class="dt"></div><div class="dd"></div>';
+        const go = ev => { ev.stopPropagation(); open('drift'); };
+        c.addEventListener('click', go); c.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') go(ev); });
+        anchor.parentNode.insertBefore(c, anchor);
+      }
+      const dr = $('tsDrift');
+      if (dr && !$('icOpenTarget')) { const b = document.createElement('button'); b.type = 'button'; b.id = 'icOpenTarget'; b.addEventListener('click', () => open('drift')); dr.parentNode.insertBefore(b, dr.nextSibling); }
+      texts();
+    } catch (e) {}
+  }
+  entries();
+  try { if (window.I18N && window.I18N.onChange) window.I18N.onChange(() => { texts(); if (OV.classList.contains('show')) show(pane); }); } catch (e) {}
+})();
+</script>
+
 <script id="quick-act-js">
 /* v31.42 빠른 조작 줄 — 원래 버튼을 대신 눌러 준다(판정·튜토리얼·효과음 경로는 그대로). */
 (function () {
@@ -28542,7 +28960,7 @@ html body #dScale, html body #dTime, html body #dFilter, html body #dCam, html b
   if (!SO) return;
   const GROUPS = [
     { id: 'stgLearn', key: 'ui.start.group.learn', ko: '배우기',
-      want: ['#lrnOpenStart', '#startTut', '.diffcard[data-diff="training"]', '#startReplay'] },
+      want: ['#lrnOpenStart', '#icOpenStart', '#startTut', '.diffcard[data-diff="training"]', '#startReplay'] },
     { id: 'stgPatrol', key: 'ui.start.group.patrol', ko: '초계',
       want: ['.diffcard[data-diff="recruit"]', '.diffcard[data-diff="sailor"]',
              '.diffcard[data-diff="veteran"]', '.diffcard[data-diff="ace"]',
