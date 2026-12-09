@@ -114,6 +114,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 .stamp b { font-size: 26px; line-height: 1; } .stamp span { font-size: 9px; letter-spacing: .08em; }
 #resbtn { display: none; min-height: 40px; padding: 0 10px; border: 1px solid var(--rule); background: var(--sol); color: #fff; font-size: 12px; }
 #resbtn.show { display: block; }
+#menubtn { min-height: 40px; padding: 0 12px; border: 1px solid var(--rule); background: var(--sheet); font-size: 13px; }
 @media (min-width: 900px) {
   #app { grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto minmax(0, 1fr); }
   #top { grid-column: 1 / -1; }
@@ -131,6 +132,7 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
     <div id="brand"><h1>방위선 1968</h1><div class="sub" id="sub">표적기동분석 훈련</div></div>
     <div id="right">
       <button id="resbtn">결과</button>
+      <button id="menubtn" aria-label="임무 메뉴">임무</button>
       <div id="clock">00:00</div>
       <div class="seg" id="speed" role="group" aria-label="시간 빠르기">
         <button id="sp0" data-sp="0" aria-pressed="false" aria-label="멈춤">❙❙</button>
@@ -907,13 +909,17 @@ if (typeof module !== 'undefined') module.exports = Sim;
   /* ---- 창 ---- */
   function open(html) { $('card').innerHTML = html; $('modal').classList.add('open'); $('card').scrollTop = 0; }
   function close() { $('modal').classList.remove('open'); }
+  function missionList(n) {
+    var sel = '', i, top = Math.max(G.max, 1);
+    for (i = 1; i <= Math.min(top, 6); i++) sel += '<button data-act="go" data-n="' + i + '" aria-current="' + (i === n) + '">' + i + '. ' + (S.SC[i - 1] ? S.SC[i - 1].name : '자유 초계') + (G.best[i] ? ' · ' + G.best[i] : '') + '</button>';
+    return sel;
+  }
   function start(n) {
     G.cur = n; save();
     M = S.newMission(n, Math.floor(Math.random() * 1e6) + 1); shown = false; acc = 0; span = 16000;
     prevS = null; reset3d(); resetPeri(); $('cheat').checked = false; $('resbtn').classList.remove('show'); syncInputs(); setSpeed(0);
     $('sub').textContent = '표적기동분석 훈련 · 임무 ' + n + ' ' + M.sc.name;
-    var sel = '', i, top = Math.max(G.max, 1);
-    for (i = 1; i <= Math.min(top, 6); i++) sel += '<button data-act="go" data-n="' + i + '" aria-current="' + (i === n) + '">' + i + '. ' + (S.SC[i - 1] ? S.SC[i - 1].name : '자유 초계') + (G.best[i] ? ' · ' + G.best[i] : '') + '</button>';
+    var sel = missionList(n), top = Math.max(G.max, 1);
     var intro = n === 1 && !G.best[1] ? '<p>당신은 재래식 잠수함의 사격통제 장교입니다. 잠망경도 레이더도 올리지 않습니다. 가진 것은 수동 소나가 1분마다 불러 주는 방위 하나뿐입니다.</p><ul><li><b>조함</b>에서 자함의 침로와 속력을 지시합니다.</li><li><b>해석</b>에서 표적의 거리, 침로, 속력을 가정합니다. 오른쪽 <b>점 쌓기</b>의 점들이 가운데 선에 곧게 서면 가정이 관측과 맞는 것입니다.</li><li><b>발사</b>에서 어뢰를 쏩니다. 어뢰는 당신의 해석을 믿고 달립니다.</li><li><b>잠망경</b>으로 올라가 거리와 함수각을 직접 잴 수도 있습니다. 빠르지만 들킬 위험이 있습니다.</li><li><b>교범</b>에 원리가 정리되어 있습니다.</li></ul>' : '';
     open('<h2>임무 ' + n + '. ' + M.sc.name + '</h2><div class="date">1968년 · 동해 · 잠항 심도 60m · 자함 000° 4노트</div>' + intro + '<p>' + M.sc.brief + '</p><p><b>이번에 익힐 것.</b> ' + M.sc.learn + '</p><p>어뢰 3발. 표적이 멀어지거나 55분이 지나면 접촉을 잃습니다.</p><div class="acts"><button class="main" data-act="begin">전투 배치</button></div>' + (top > 1 ? '<div class="msel">' + sel + '</div>' : ''));
     refresh();
@@ -946,6 +952,16 @@ if (typeof module !== 'undefined') module.exports = Sim;
     if (a === 'begin') { close(); setSpeed(1); }
     else if (a === 'view') close();
     else if (a === 'go') start(+b.dataset.n);
+    else if (a === 'resume') { close(); setSpeed(+b.dataset.sp || 0); }
+  });
+  $('menubtn').addEventListener('click', function () {
+    if (!M || $('modal').classList.contains('open')) return;
+    var sp = M.status === 'run' ? speed : 0; setSpeed(0);
+    var run = M.status === 'run', top = Math.max(G.max, 1);
+    open('<h2>임무 ' + M.n + '. ' + M.sc.name + '</h2><div class="date">경과 ' + mmss(M.t) + ' · 어뢰 ' + M.left + '발 남음' + (run ? ' · 시계 멈춤' : '') + '</div>' +
+      '<p>' + (run ? '포기하면 이 임무는 기록 없이 끝납니다. 같은 임무를 처음부터 다시 하면 표적의 위치와 침로는 같고 소나 잡음만 달라집니다.' : '임무가 끝났습니다.') + (M.n >= 6 ? ' 자유 초계는 다시 할 때마다 다른 표적이 나옵니다.' : '') + '</p>' +
+      '<div class="acts">' + (run ? '<button data-act="resume" data-sp="' + sp + '">계속하기</button>' : '<button data-act="view">닫기</button>') + '<button class="main" data-act="go" data-n="' + M.n + '">' + (run ? '포기하고 다시 하기' : '다시 하기') + '</button></div>' +
+      (top > 1 ? '<p class="note" style="margin-top:14px">다른 임무로</p><div class="msel" style="margin-top:4px">' + missionList(M.n) + '</div>' : ''));
   });
   $('resbtn').addEventListener('click', debrief);
   window.addEventListener('resize', function () { if (M) refresh(); });
