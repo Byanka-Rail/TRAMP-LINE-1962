@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: ASDIC HUNTER v31.42 「FAIR SCORE × EIGHT TABS」 — 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
+<!-- BUILD: ASDIC HUNTER v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
 
 <html lang="ko">
 <head>
@@ -10324,7 +10324,7 @@ function createConfirmedContact(opt) {
   con.lastActive = t; con.lost = false; con.bearingOnly = false; con.rangeKnown = true;
   con._everTracked = true;
   con.echoes = con.echoes || [];
-  con.echoes.push({ t: t, r: obsR, bearing: obsB });                     // TRR 반향 — v31.36 range/r 호환
+  con.echoes.push({ t: t, r: obsR, bearing: obsB, ownX: G.ship.x, ownY: G.ship.y });                     // TRR 반향 — v31.36 range/r 호환
   con.plotFixes.push({ t: t, x: ex, y: ey, ownX: G.ship.x, ownY: G.ship.y,
     bearing: obsB, range: obsR, confidence: o.confidence != null ? o.confidence : q.conf, source: 'active' });
   while (con.plotFixes.length > 200) con.plotFixes.shift();
@@ -11108,7 +11108,7 @@ function updateSonar(dt) {
         /* v31.36 — 이 엔진의 p.range/p.bearing은 PING 발신 순간 값이다.
            도착시각으로 점을 찍으면 먼 반향일수록 늦게 기록되어 접근률이 체계적으로 틀어진다. */
         const trrObsT = Number.isFinite(p.fireT) ? p.fireT : p.arriveT;
-        con.echoes.push({ t: trrObsT, r: p.range, bearing: p.bearing });
+        con.echoes.push({ t: trrObsT, r: p.range, bearing: p.bearing, ownX: p.shipX, ownY: p.shipY });
         while (con.echoes.length > 40) con.echoes.shift();
         // 장기 작도용 관측점(전투계산용 hits와 분리 보존)
         con.plotFixes = con.plotFixes || [];
@@ -11387,13 +11387,45 @@ function commitTRRTerminalTrace() {
   return any;
 }
 
+/* ═══ v31.42 — TRR 자함운동 보정 ═══════════════════════════════════════════
+   실측에서 드러난 문제:
+     · 거리-시간 직선을 반향 5개 이하로 맞추는데, 반향 거리 오차(σ ≈ 거리의 2% + 8m)에 비해
+       시간 간격이 짧으면 기울기가 ±2~4 m/s씩 틀린다(진짜 6.5 m/s를 3.5나 8.6으로 읽음).
+     · 그 기울기로 20~70초를 그대로 외삽한다. 그 사이 자함은 공격속력으로 가감속하고
+       변침도 하는데 FIRE 시각은 고정돼 있어, 패턴이 표적 앞뒤로 45~120m씩 빗나갔다.
+
+   고친 방식 — 여전히 반향 거리와 '자함 자신의 항적'만 쓴다. U-보트 실제 좌표·TMA 미래점은 안 본다.
+     1) 각 반향에 발신 순간 자함 위치를 같이 적는다. 거리에서 자함 이동분을 빼면
+        시선(LOS) 방향의 '표적 위치'가 남는다. 이 값의 기울기는 표적의 시선속도 u 뿐이다.
+     2) u는 잠항 U-보트가 낼 수 있는 속도 안에 있다. 반향이 적거나 촘촘해 기울기를 믿을 수
+        없을수록 u를 0쪽으로 당긴다(가중 능형 회귀). 반향 창은 60초·8개로 넓힌다.
+     3) 지금 거리는 '추정 표적 위치 − 자함의 현재 위치'다. 자함이 가감속·변침해도
+        매 틱 거리와 접근률이 따라오고, 잠긴 FIRE 시각도 그에 맞춰 다시 계산된다.
+     4) 마지막 반향이 40초 넘게 묵으면 잠금을 푼다(지나쳐 간 뒤의 늦은 투하 방지). */
+const TRR_U_PRIOR = 1.0;                         // 표적 시선속도 사전 표준편차 (m/s)
+function trrRangeSigma(r) { return r * 0.02 + 8; }   // 반향 거리의 정격 오차
+function trrGeoNow(geo) {
+  const ownAlong = (G.ship.x - geo.refX) * geo.lx + (G.ship.y - geo.refY) * geo.ly;
+  const g = geo.gm + geo.u * (G.time - geo.tm);
+  const own = G.ship.speed * KNOT * Math.cos(d2r(angleDiff(G.ship.heading, geo.brg)));
+  return { r: g - ownAlong, c: own - geo.u, own };
+}
+/* 직선(a,b)을 자함의 '현재' 운동으로 다시 쓴다. 기존 제원 함수들은 a,b만 읽으므로 그대로 동작한다. */
+function trrRefreshFit() {
+  const fit = G.trr && G.trr.fit;
+  if (!fit || !fit.geo) return null;
+  const k = trrGeoNow(fit.geo);
+  fit.b = -k.c; fit.a = k.r + k.c * G.time;
+  G.trr.rate = k.c;
+  return k;
+}
 function recomputeTRR() {
   const now = G.time;
   const con = G.contacts.find(c => c.id === G.designated);
   const st = ensureTRRState(con ? con.trr : G.trr);
   /* 실제 새 반향으로 다시 계산하는 순간부터는 새로운 공격주행이다. */
   if (st && !G.sonar.contactBlind) st.terminalCarry = false;
-  const es = G.trr.echoes.filter(e => Number.isFinite(trrEchoRange(e)) && now - e.t < 45).slice(-5);
+  const es = G.trr.echoes.filter(e => Number.isFinite(trrEchoRange(e)) && now - e.t < 60).slice(-8);
   if (es.length < 3) {
     G.trr.fit = null; G.trr.rate = null; G.trr.traceRms = null; G.trr.traceEchoes = es.length;
     if (st) st.status = TT('trr.notUsable');
@@ -11403,19 +11435,47 @@ function recomputeTRR() {
   const uniq = [];
   for (const e of es) if (!uniq.length || Math.abs(e.t - uniq[uniq.length-1].t) > 0.05) uniq.push(e);
   if (uniq.length < 3) { G.trr.fit = null; G.trr.rate = null; return; }
-
-  let stt=0,sr=0; for (const e of uniq) { stt+=e.t; sr+=trrEchoRange(e); }
-  const mt=stt/uniq.length, mr=sr/uniq.length;
-  let num=0,den=0; for (const e of uniq) { num+=(e.t-mt)*(trrEchoRange(e)-mr); den+=(e.t-mt)*(e.t-mt); }
-  if (den < 1e-6) { G.trr.fit=null; G.trr.rate=null; return; }
-  const b=num/den, a=mr-b*mt;
-  let ss=0; for (const e of uniq) { const er=trrEchoRange(e)-(a+b*e.t); ss+=er*er; }
-  const rms=Math.sqrt(ss/uniq.length);
+  const lastObs = uniq[uniq.length-1];
+  const lastBearing = Number.isFinite(lastObs.bearing) ? lastObs.bearing : (con && Number.isFinite(con.bearing) ? con.bearing : G.ship.heading);
+  const hasOwn = uniq.every(e => Number.isFinite(e.ownX) && Number.isFinite(e.ownY));
+  let a, b, rms, geo = null;
+  if (hasOwn) {
+    const lx = Math.sin(d2r(lastBearing)), ly = Math.cos(d2r(lastBearing));
+    const refX = lastObs.ownX, refY = lastObs.ownY;
+    /* 시선 방향 표적 위치 g = 자함 이동분 + 반향 거리(방위가 달랐던 반향은 시선에 투영) */
+    const pts = uniq.map(e => {
+      const r = trrEchoRange(e), sg = trrRangeSigma(r);
+      const cb = Number.isFinite(e.bearing) ? Math.cos(d2r(angleDiff(e.bearing, lastBearing))) : 1;
+      return { t: e.t, g: (e.ownX - refX) * lx + (e.ownY - refY) * ly + r * cb, w: 1 / (sg * sg) };
+    });
+    let sw = 0, swt = 0, swg = 0;
+    for (const q of pts) { sw += q.w; swt += q.w * q.t; swg += q.w * q.g; }
+    const tm = swt / sw, gm = swg / sw;
+    let sxx = 0, sxy = 0;
+    for (const q of pts) { sxx += q.w * (q.t - tm) * (q.t - tm); sxy += q.w * (q.t - tm) * (q.g - gm); }
+    const uMax = UB.maxSubmergedSpeed * ((G.D && G.D.subSpeedMul) || 1) * 1.1;
+    const u = clamp(sxy / (sxx + 1 / (TRR_U_PRIOR * TRR_U_PRIOR)), -uMax, uMax);
+    let ss = 0; for (const q of pts) { const er = q.g - (gm + u * (q.t - tm)); ss += er * er; }
+    rms = Math.sqrt(ss / pts.length);
+    geo = { lx, ly, refX, refY, brg: lastBearing, tm, gm, u, uSigma: Math.sqrt(1 / (sxx + 1 / (TRR_U_PRIOR * TRR_U_PRIOR))) };
+    const k = trrGeoNow(geo);
+    b = -k.c; a = k.r + k.c * now;
+  } else {
+    /* 자함 위치가 없는 옛 저장·시나리오 반향: 종전의 단순 거리-시간 직선 */
+    let stt=0,sr=0; for (const e of uniq) { stt+=e.t; sr+=trrEchoRange(e); }
+    const mt=stt/uniq.length, mr0=sr/uniq.length;
+    let num=0,den=0; for (const e of uniq) { num+=(e.t-mt)*(trrEchoRange(e)-mr0); den+=(e.t-mt)*(e.t-mt); }
+    if (den < 1e-6) { G.trr.fit=null; G.trr.rate=null; return; }
+    b=num/den; a=mr0-b*mt;
+    let ss=0; for (const e of uniq) { const er=trrEchoRange(e)-(a+b*e.t); ss+=er*er; }
+    rms=Math.sqrt(ss/uniq.length);
+  }
+  let sr2 = 0; for (const e of uniq) sr2 += trrEchoRange(e);
+  const mr = sr2 / uniq.length;
   G.trr.rate=-b; G.trr.traceRms=rms; G.trr.traceEchoes=uniq.length;
   const closing = b < -0.3;
-  const lastObs = uniq[uniq.length-1];
-  G.trr.fit = closing ? { a,b,rms,n:uniq.length,lastEchoT:lastObs.t,
-    lastBearing:Number.isFinite(lastObs.bearing)?lastObs.bearing:(con&&Number.isFinite(con.bearing)?con.bearing:null) } : null;
+  /* 자함운동 보정 해법은 접근이 잠깐 멈춰도(감속·변침) 흔적을 버리지 않는다 — 다시 접근하면 그대로 이어진다. */
+  G.trr.fit = (closing || geo) ? { a,b,rms,n:uniq.length,lastEchoT:lastObs.t,lastBearing,geo } : null;
   const qualityLimit = Math.max(28, mr*0.055);
   const qualityOk = closing && rms <= qualityLimit;
   G.trr.traceQuality = qualityOk ? clamp(1-rms/qualityLimit,0,1) : 0;
@@ -11430,6 +11490,35 @@ function recomputeTRR() {
   trrCandidateUpdate(st,'dc',dc,qualityOk);
   trrCandidateUpdate(st,'hh',hh,qualityOk);
   st.status = !qualityOk ? TT('trr.unstable') : ((st.lockedFire!=null || st.hhLockedFire!=null) ? '잠금' : TT('trr.computing'));
+}
+
+/* 잠긴 FIRE 시각을 자함의 실제 운동에 맞춰 매 틱 다시 계산한다. 새 반향 없이도 자함 항적은 알고 있다. */
+const TRR_LOCK_MAX_ECHO_AGE = 40;
+function trrRefreshLocks(st) {
+  const fit = G.trr && G.trr.fit;
+  if (!st || !fit || !fit.geo) return;
+  trrRefreshFit();
+  /* 이미 격침·부상·이탈한 접촉에 남아 있던 잠금은 푼다 — 헤지호그로 잡은 직후 죽은 표적에
+     폭뢰 패턴을 한 번 더 던지던 낭비를 막는다. */
+  const con = G.contacts && G.contacts.find(c => c.id === G.designated);
+  if (con && (con.sunk || con.surfaced || con.withdrawn)) {
+    st.lockedFire = null; st.hhLockedFire = null; st.dcProfile = null; st.hhProfile = null; return;
+  }
+  const age = G.time - (fit.lastEchoT == null ? -999 : fit.lastEchoT);
+  for (const key of ['dc', 'hh']) {
+    const lockKey = key === 'dc' ? 'lockedFire' : 'hhLockedFire';
+    const profileKey = key === 'dc' ? 'dcProfile' : 'hhProfile';
+    const sp = st[key === 'dc' ? 'spoken' : 'hhSpoken'];
+    if (st[lockKey] == null || (sp && sp.fire)) continue;      // 잠금 없음 / 이미 FIRE
+    if (age > TRR_LOCK_MAX_ECHO_AGE) { st[lockKey] = null; st[profileKey] = null; continue; }
+    const prof = key === 'dc' ? trrDepthChargeProfile(fit) : trrHedgehogProfile(fit);
+    if (prof && Number.isFinite(prof.fire)) {
+      if (G.time - prof.fire > 4) { st[lockKey] = null; st[profileKey] = null; continue; }   // 사격선을 이미 지나쳤다
+      st[lockKey] = Math.max(prof.fire, G.time); st[profileKey] = prof;
+    } else {
+      st[lockKey] = Math.max(st[lockKey], G.time + 6);          // 접근이 멈췄다 — 쏘지 않고 기다린다
+    }
+  }
 }
 
 function commitAutoDepthChargeFire(st, source) {
@@ -11489,6 +11578,7 @@ function updateTRRLock() {
   const con=G.contacts.find(c=>c.id===G.designated), st=ensureTRRState(con?con.trr:G.trr);
   if (!st) return;
   /* 여기서는 새 해법을 계산하지 않는다. 새 반향이 들어온 recomputeTRR()만 trace/안정도를 갱신한다. */
+  trrRefreshLocks(st);
   trrCountdownTick(st,'dc'); trrCountdownTick(st,'hh');
   if (G.sonar.contactBlind && st.terminalCarry && (st.lockedFire!=null || st.hhLockedFire!=null)) {
     st.status = TT('trr.terminalCarry');
@@ -14880,8 +14970,10 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
         const yScale = (H - 16) / Math.max(1, RMAX);
         let b = -Math.tan(d2r(plotterAngle)) * (xScale / Math.max(1e-6,yScale));
         b = clampN(b, -20, 20);
-        const a = last.r - b * last.t;
-        if (b < -0.3) manualFit = { a:a, b:b, rms:fit.rms, n:fit.n, lastEchoT:last.t };
+        /* v31.42: 선은 잡음 섞인 마지막 반향 한 점이 아니라, 자함운동을 보정한 '지금 거리'를 지나게 한다.
+           기울기는 여전히 사용자가 맞춘 bar의 것이다. */
+        const a = fit.geo ? (fit.a + fit.b * now) - b * now : last.r - b * last.t;
+        if (b < -0.3) manualFit = { a:a, b:b, rms:fit.rms, n:fit.n, lastEchoT:last.t, lastBearing:fit.lastBearing };
       }
     }
 
