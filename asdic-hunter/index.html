@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: ASDIC HUNTER v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
+<!-- BUILD: ASDIC HUNTER v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
 
 <html lang="ko">
 <head>
@@ -1499,6 +1499,15 @@
 
   </div>
 
+  <!-- v31.42 빠른 조작 줄 — 어느 탭에서든 탐지(PING)·투하·전방 발사를 바로 누른다.
+       침로(상단 ◄5° 5°►)와 속력(아래 텔레그래프)은 원래 모든 탭에 있으므로,
+       이 줄이 더해지면 탐지→조타→투하 한 사이클을 탭 이동 없이 끝낼 수 있다. -->
+  <div id="quickAct">
+    <button id="qaPing" type="button"><span data-i18n="sonar.ping">PING</span><b id="qaPingInfo"></b></button>
+    <button id="qaDrop" type="button"><span data-i18n="weapon.drop">투하</span><b id="qaDropInfo"></b></button>
+    <button id="qaHh" type="button"><span data-i18n="weapon.hhFire">전방 발사</span><b id="qaHhInfo"></b></button>
+  </div>
+
   <div id="logstrip"></div>
 
   <div id="helmbar">
@@ -2327,7 +2336,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "crew.line.dcDepth": "신관 심도 {p1}미터, 설정!",
       "crew.line.dmg": "폭발 충격음! 피해평가 {p1}!",
       "crew.line.drop": "폭뢰 투하! 신관 심도 {p1}미터!",
-      "crew.line.echo": "반향! 방위 {p1}°, 거리 {p2}야드, 도플러 {p3}!",
+      "crew.line.echo": "반향! 방위 {p1}°, 거리 {p2}, 도플러 {p3}!",
       "crew.line.exAmb": "전 부서 이상 무. 호송 상선 {p1}척 건재합니다.",
       "crew.line.exec.angry.01": "전투 배치 완료!",
       "crew.line.exec.angry.02": "반격 준비 끝났습니다!",
@@ -3530,7 +3539,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "help.sonar.body.08": "<h4>너클과 화학 미끼 — 가짜 반향</h4>급선회한 잠수함의 항적과 기포는 일시적인 거짓 반향이나 접촉 혼란을 만들 수 있습니다(<b>너클</b>). 독일의 <b>Bold/Pillenwerfer</b> 계열 미끼도 화학반응으로 기포구름을 만들어 ASDIC에 거짓 반향을 주었습니다. 이들은 잠수함처럼 추진하며 이동하지는 않지만, 실제로는 해류를 따라 표류할 수 있습니다. <b>게임에서는</b> 너클을 약 70초, Bold를 약 150초 동안 한 지점에 남는 무도플러 접촉으로 단순화하며, 미끼 사용 횟수도 잠수함 한 척당 두 번으로 제한합니다.",
       "help.sonar.body.09": "<h4>가짜 반향을 골라내는 법</h4>다음 특징이 오래 지속되면 가짜 반향을 <b>의심</b>하십시오. ① <b>도플러가 계속 STEADY에 머문다.</b> ② <b>반복 핑에도 거리와 방위 변화가 실제 표적 운동과 맞지 않아 TRR 해법이 형성되지 않는다.</b> ③ <b>수동청음에서 잠수함의 추진기·기계음이 확인되지 않는다.</b> 다만 진짜 잠수함도 순간적으로 도플러나 거리 변화가 작을 수 있고, 미끼와 항적도 해류에 따라 움직일 수 있으므로 여러 관측을 함께 판단해야 합니다.",
       "options.difficulty.wolfpack": "늑대떼 (WOLFPACK)",
-      "options.difficulty.wolfpackDesc": "4척이 시차를 두고 붙고 합류 무전도 없다. 소나 열화·탄약 절반·승조원 붕괴.",
+      "options.difficulty.wolfpackDesc": "4척이 시차를 두고 붙고 합류 무전도 없다. 소나 열화·탄약 절반·승조원 붕괴. 자동 폭뢰반의 투하 호령이 흔들린다 — 직접 맞추는 쪽이 정확하다.",
       "ui.start.group.learn": "배우기",
       "ui.start.group.patrol": "초계",
       "ui.start.group.make": "만들기",
@@ -4236,7 +4245,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "crew.line.dcDepth": "Fuze depth {p1} meters, set!",
       "crew.line.dmg": "Explosion shock! Damage assessment {p1}!",
       "crew.line.drop": "Depth charges away! Fuze depth {p1} meters!",
-      "crew.line.echo": "Echo! Bearing {p1}°, range {p2} yards, doppler {p3}!",
+      "crew.line.echo": "Echo! Bearing {p1}°, range {p2}, doppler {p3}!",
       "crew.line.exAmb": "All stations secure. {p1} merchants of the convoy still afloat.",
       "crew.line.exec.angry.01": "Battle stations manned!",
       "crew.line.exec.angry.02": "Ready to strike back!",
@@ -5439,7 +5448,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "help.sonar.body.08": "<h4>Knuckles and decoys — false echoes</h4>The wake and bubbles left by a submarine turning hard can produce a temporary false echo or confuse a contact (a <b>knuckle</b>). German <b>Bold/Pillenwerfer</b> decoys likewise generated a cloud of bubbles by chemical reaction, giving ASDIC a false echo. Neither propels itself the way a submarine does, though in reality both can drift with the current. <b>In this game</b> a knuckle is simplified to a doppler-less contact that stays at one point for about 70 seconds and a Bold for about 150, and each boat is limited to two decoys.",
       "help.sonar.body.09": "<h4>Telling a false echo apart</h4><b>Suspect</b> a false echo when these signs persist. ① <b>The doppler stays STEADY.</b> ② <b>Repeated pings give range and bearing changes that do not match real target motion, and no TRR solution forms.</b> ③ <b>Passive listening does not confirm propeller or machinery noise from a submarine.</b> But a real boat can also show little doppler or range change for a moment, and decoys and wakes can move with the current — so weigh several observations together.",
       "options.difficulty.wolfpack": "Wolfpack",
-      "options.difficulty.wolfpackDesc": "Four boats join at staggered times, with no radio warning. Degraded sonar, half the ammunition, crew that actually breaks.",
+      "options.difficulty.wolfpackDesc": "Four boats join at staggered times, with no radio warning. Degraded sonar, half the ammunition, crew that actually breaks. The automatic depth-charge crew calls FIRE a few seconds off — doing it yourself is more accurate.",
       "ui.start.group.learn": "LEARN",
       "ui.start.group.patrol": "PATROL",
       "ui.start.group.make": "CREATE",
@@ -6145,7 +6154,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "crew.line.dcDepth": "信管深度{p1}メートル、セット！",
       "crew.line.dmg": "爆発の衝撃音！被害評価 {p1}！",
       "crew.line.drop": "爆雷投下！信管深度{p1}メートル！",
-      "crew.line.echo": "反響！方位{p1}°、距離{p2}ヤード、ドップラー{p3}！",
+      "crew.line.echo": "反響！方位{p1}°、距離{p2}、ドップラー{p3}！",
       "crew.line.exAmb": "全部署異状なし。護衛商船{p1}隻、健在です。",
       "crew.line.exec.angry.01": "戦闘配置、完了！",
       "crew.line.exec.angry.02": "反撃準備、完了しました！",
@@ -7348,7 +7357,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "help.sonar.body.08": "<h4>ナックルと化学デコイ — 偽の反響</h4>急旋回した潜水艦の航跡と気泡は、一時的な偽反響や接触の混乱を生むことがあります(<b>ナックル</b>)。ドイツの<b>Bold/Pillenwerfer</b>系デコイも化学反応で気泡雲を作り、ASDICに偽の反響を返しました。これらは潜水艦のように推進して移動するわけではありませんが、実際には海流に乗って漂流することがあります。<b>ゲームでは</b>ナックルを約70秒、Boldを約150秒のあいだ一点に留まるドップラーなしの接触として単純化し、デコイの使用回数も1隻あたり2回に制限しています。",
       "help.sonar.body.09": "<h4>偽の反響を見分ける</h4>次の特徴が長く続く場合は、偽の反響を<b>疑って</b>ください。① <b>ドップラーがSTEADYのままである。</b>② <b>ピングを繰り返しても距離・方位の変化が実際の目標運動と合わず、TRRの射撃解が形成されない。</b>③ <b>受動聴音で潜水艦の推進器音・機械音が確認できない。</b>ただし本物の潜水艦でも一時的にドップラーや距離変化が小さいことがあり、デコイや航跡も海流によって動くことがあるため、複数の観測を合わせて判断してください。",
       "options.difficulty.wolfpack": "狼群 (WOLFPACK)",
-      "options.difficulty.wolfpackDesc": "4隻が時間差で合流し、合流無線もない。ソナー劣化・弾薬半減・乗員の崩壊。",
+      "options.difficulty.wolfpackDesc": "4隻が時間差で合流し、合流無線もない。ソナー劣化・弾薬半減・乗員の崩壊。自動爆雷班の投下号令がぶれる — 自分で合わせた方が正確。",
       "ui.start.group.learn": "学ぶ",
       "ui.start.group.patrol": "哨戒",
       "ui.start.group.make": "つくる",
@@ -8404,6 +8413,7 @@ const DIFFICULTY = {
     dcRadiusMul: 1.05, reactPing: 1.0, evadeMul: 1.15, torpDetect: 0.42, torpReportDelay: 6,
     airReport: false, joinMax: 600, joinRate: 1.0, silentJoin: true,
     dcAmmo: 24, hhSets: 2, sonarRangeMul: 0.75, activeMul: 0.8, passiveMul: 0.8,
+    autoFireJitter: 3.0,   /* v31.42: 자동 폭뢰반의 FIRE 호령 오차(초, 표준편차). 직접 맞추면 오차가 없다 */
     weatherBias: ['rain', 'waves', 'storm'], breakEase: 14,   /* v31.42: 8 → 14 — 최상위 난이도에서만 자동임무가 더 일찍 끊긴다 */
     descKey: 'options.difficulty.wolfpackDesc' },
   training: { subCount: 1, labelKey: 'options.difficulty.training', thermo: 999, subDive: false, subMaxDepth: 25, subSpeedMul: 0.35, /* torpInterval 폐기 */ detectMul: 1.9, batteryMul: 8.0, turnWander: 0,
@@ -11098,7 +11108,7 @@ function updateSonar(dt) {
         } catch (e) {}
       }
       if (p.hit) {
-        say('echo', 'sonar', TT('crew.line.echo', { p1: (p.bearing.toFixed(0)), p2: ((p.range / YD).toFixed(0)), p3: (p.doppler) }), 0);
+        say('echo', 'sonar', TT('crew.line.echo', { p1: (p.bearing.toFixed(0)), p2: ((typeof window !== 'undefined' && window.I18N && window.I18N.fmtRangeText) ? window.I18N.fmtRangeText(p.range) : Math.round(p.range) + 'm'), p3: (p.doppler) }), 0);
         const ex = p.shipX + Math.sin(d2r(p.bearing)) * p.range, ey = p.shipY + Math.cos(d2r(p.bearing)) * p.range;
         const con = touchContactActive(ex, ey, p.arriveT, p.subId);
         /* 반향이 돌아왔다 = 그 함이 실제로 잡혔다. U-보트가 '들켰나'를 판단하는 근거다. */
@@ -11509,12 +11519,20 @@ function trrRefreshLocks(st) {
     const lockKey = key === 'dc' ? 'lockedFire' : 'hhLockedFire';
     const profileKey = key === 'dc' ? 'dcProfile' : 'hhProfile';
     const sp = st[key === 'dc' ? 'spoken' : 'hhSpoken'];
-    if (st[lockKey] == null || (sp && sp.fire)) continue;      // 잠금 없음 / 이미 FIRE
+    const jitKey = key === 'dc' ? 'dcJitter' : 'hhJitter';
+    if (st[lockKey] == null) { st[jitKey] = null; continue; }   // 잠금 없음
+    if (sp && sp.fire) continue;                                // 이미 FIRE
     if (age > TRR_LOCK_MAX_ECHO_AGE) { st[lockKey] = null; st[profileKey] = null; continue; }
+    /* 최상위 난이도: 지친 자동 폭뢰반은 호령이 몇 초 이르거나 늦다. 잠금마다 한 번 정해지고,
+       무장을 직접 잡으면(자동 폭뢰 해제) 적용되지 않는다 — 여기서는 손으로 맞추는 쪽이 정확하다. */
+    const jitSd = (G.D && G.D.autoFireJitter) || 0;
+    if (st[jitKey] == null) st[jitKey] = (jitSd > 0 && G.auto && G.auto.weapons) ? clamp(gauss(jitSd), -2.5 * jitSd, 2.5 * jitSd) : 0;
+    if (!(G.auto && G.auto.weapons)) st[jitKey] = 0;
     const prof = key === 'dc' ? trrDepthChargeProfile(fit) : trrHedgehogProfile(fit);
     if (prof && Number.isFinite(prof.fire)) {
-      if (G.time - prof.fire > 4) { st[lockKey] = null; st[profileKey] = null; continue; }   // 사격선을 이미 지나쳤다
-      st[lockKey] = Math.max(prof.fire, G.time); st[profileKey] = prof;
+      const fireAt = prof.fire + st[jitKey];
+      if (G.time - fireAt > 4) { st[lockKey] = null; st[profileKey] = null; continue; }   // 사격선을 이미 지나쳤다
+      st[lockKey] = Math.max(fireAt, G.time); st[profileKey] = prof;
     } else {
       st[lockKey] = Math.max(st[lockKey], G.time + 6);          // 접근이 멈췄다 — 쏘지 않고 기다린다
     }
@@ -12778,6 +12796,21 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
   'use strict';
 
   let radarRange = 2000;
+  /* v31.42 — 전술 축척 버튼은 '기준 숫자'만 갖고, 단위 설정에 따라 야드/미터로 읽는다.
+     종전엔 버튼은 2km인데 거리환은 547y·1,094y로 찍혀 한 화면에 두 단위가 섞였다. */
+  let radarZoomBase = 2000, radarZoomUnit = null;
+  function radarUnitM() { return UNIT() === 'yd' ? 0.9144 : 1; }
+  function syncRadarZoom() {
+    const u = UNIT();
+    radarRange = radarZoomBase * radarUnitM();
+    if (u === radarZoomUnit) return;
+    radarZoomUnit = u;
+    const g = n => (window.I18N && window.I18N.group) ? window.I18N.group(n) : String(n);
+    document.querySelectorAll('.zoombtn').forEach(b => {
+      const n = parseInt(b.dataset.range, 10);
+      b.textContent = u === 'yd' ? n + 'y' : (n >= 1000 ? (n / 1000) + 'km' : n + 'm');   // 좁은 화면에 6개가 들어가도록 쉼표 없이
+    });
+  }
   let radarSweep = 'low';           // off | low | normal (지시 4.4, 기본 LOW)
   let plotLevel = 'std';            // brief | std | full
   let plotSpan = 5;                 // 표시 시간범위(분) // m, 표시 최대 반경(축척 변경 가능)
@@ -13952,7 +13985,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
   // DRT 축척 변경
   document.querySelectorAll('.zoombtn').forEach(b => {
     b.addEventListener('click', () => {
-      radarRange = parseInt(b.dataset.range, 10);
+      radarZoomBase = parseInt(b.dataset.range, 10); syncRadarZoom();
       document.querySelectorAll('.zoombtn').forEach(x => x.classList.toggle('active', x === b));
     });
   });
@@ -14276,6 +14309,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
   function getRadarView() {
     const rect = els.radarCanvas.getBoundingClientRect();
     const cx = rect.width / 2, cy = rect.height / 2;
+    syncRadarZoom();
     const scale = (Math.min(rect.width, rect.height) / 2 - 22) / radarRange;
     return { cx, cy, scale, w: rect.width, h: rect.height };
   }
@@ -14343,8 +14377,11 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
     drawBearingRing(ctx, view.cx, view.cy, RDISC);
     // 작도요소는 외곽 원을 clip 경로로 사용 — 항적·선이 원 밖으로 새지 않음
     ctx.save(); ctx.beginPath(); ctx.arc(view.cx, view.cy, RDISC - 1, 0, Math.PI * 2); ctx.clip();
-    const rstep = radarRange <= 300 ? 100 : radarRange <= 600 ? 150 : radarRange <= 1000 ? 250 : radarRange <= 2000 ? 500 : radarRange <= 4000 ? 1000 : 2000;
-    for (let r = rstep; r <= radarRange; r += rstep) {
+    /* 거리환 간격도 표시 단위의 둥근 숫자로 잡는다(야드 모드: 500y·1,000y…) */
+    const ringU = radarUnitM(), ringMax = radarRange / ringU;
+    const rstepU = ringMax <= 300 ? 100 : ringMax <= 600 ? 150 : ringMax <= 1000 ? 250 : ringMax <= 2000 ? 500 : ringMax <= 4000 ? 1000 : 2000;
+    for (let ru = rstepU; ru <= ringMax + 0.5; ru += rstepU) {
+      const r = ru * ringU;
       ctx.beginPath();
       ctx.arc(view.cx, view.cy, r * view.scale, 0, Math.PI * 2);
       ctx.stroke();
@@ -15097,7 +15134,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
         const label = TT('weapon.spread.' + used), half = ({ tight: 55, medium: 82, wide: 137 })[used] || 82;
         const n = ({ tight: 5, medium: 7, wide: 11 })[used] || 7;
         nowEl.textContent = (sel === 'auto' ? TT('weapon.spread.autoNow', { name: label }) : label)
-          + ' · ±' + half + 'm · ' + TT('weapon.spread.count', { n: n });
+          + ' · ±' + RNG(half) + ' · ' + TT('weapon.spread.count', { n: n });
       }
     }
 
@@ -15145,7 +15182,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
     const db = document.getElementById('dropBtn');
     if (db) db.classList.toggle('trr-fire-ready', manualPlotter && ft != null && Math.abs(ft-G.time) <= 2.5);
     if (G.trr.fit) {
-      const q = G.trr.traceRms == null ? '' : ' · RMS ' + G.trr.traceRms.toFixed(0) + 'm · ' + (G.trr.traceEchoes || 0) + ' echoes';
+      const q = G.trr.traceRms == null ? '' : ' · RMS ' + RNG(G.trr.traceRms) + ' · ' + (G.trr.traceEchoes || 0) + ' echoes';
       els.trrStatus.textContent = (G.trr.status || TT('trr.computing')) + q;
     } else {
       els.trrStatus.textContent = (G.trr.rate != null && G.trr.rate <= 0) ? TT('trr.contactOpening') : TT('trr.echoWeak');
@@ -17510,9 +17547,11 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
       ctx.fillStyle = 'rgba(180,210,230,0.65)'; ctx.fillText(d + 'm', 6, yD(d) + 3);
     }
     // 거리 그리드
-    const rstep = hMax <= 600 ? 150 : hMax <= 1500 ? 250 : hMax <= 3000 ? 500 : 1000;
+    const profU = UNIT() === 'yd' ? 0.9144 : 1, hMaxU = hMax / profU;
+    const rstepU = hMaxU <= 600 ? 150 : hMaxU <= 1500 ? 250 : hMaxU <= 3000 ? 500 : 1000;
     ctx.textAlign = 'center';
-    for (let rr = rstep; rr <= hMax; rr += rstep) {
+    for (let ru = rstepU; ru <= hMaxU; ru += rstepU) {
+      const rr = ru * profU;
       ctx.strokeStyle = 'rgba(120,180,220,0.1)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(xR(rr), py0); ctx.lineTo(xR(rr), py0 + ph); ctx.stroke();
       ctx.fillStyle = 'rgba(180,210,230,0.5)';
@@ -28427,8 +28466,61 @@ html body .crewname{ font-size:11px; }
 html body .crewmood, html body .crewportrait, html body #crewCGtag,
 html body #cgiMoraleN, html body #cgiStressN, html body #cgiTraits span, html body #cgiMood, html body #crewCGempty{ font-size:10.5px; }
 html body #titleblock .t2{ font-size:10px; }
+html body #drtZoom .zoombtn{ padding:4px 6px; }
+#quickAct{ flex-shrink:0; display:flex; gap:6px; padding:5px 8px; background:#0a0e0c; border-top:1px solid var(--steel); }
+#quickAct button{
+  flex:1 1 0; min-width:0; min-height:44px; padding:4px 6px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  font-family:'Bebas Neue', sans-serif; font-size:15px; letter-spacing:1px;
+  color:var(--paper); background:linear-gradient(180deg,#232a2d,#171c1e);
+  border:1px solid var(--steel); border-radius:5px; white-space:nowrap; overflow:hidden;
+}
+#quickAct button b{ font-family:'Share Tech Mono', monospace; font-size:11px; font-weight:normal; color:var(--paper-dim); letter-spacing:0; }
+#quickAct #qaPing{ border-color:var(--phosphor-dim); color:var(--phosphor); }
+#quickAct #qaDrop{ border-color:#7a3a33; color:#ffb9a8; }
+#quickAct #qaHh{ border-color:#7a5a25; color:var(--amber); }
+#quickAct button:active{ filter:brightness(1.35); }
+#quickAct button:disabled{ opacity:0.4; cursor:default; }
+#quickAct button.soon{ border-color:var(--amber); }
+#quickAct button.soon b{ color:var(--amber); }
+#quickAct button.fire{ border-color:var(--danger); box-shadow:0 0 0 2px rgba(255,90,90,0.25) inset; }
+#quickAct button.fire b{ color:var(--danger); }
+body.drt-expanded #quickAct, body.scope-expanded #quickAct{ display:none; }
+@media (max-height:700px){ html body #logstrip{ height:58px; } #quickAct{ padding:3px 8px; } #quickAct button{ min-height:40px; } }
 html body #dScale, html body #dTime, html body #dFilter, html body #dCam, html body #dPassive, html body #dExpand{ min-height:36px; }
 </style>
+<script id="quick-act-js">
+/* v31.42 빠른 조작 줄 — 원래 버튼을 대신 눌러 준다(판정·튜토리얼·효과음 경로는 그대로). */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const proxy = (from, to) => { const a = $(from); if (a) a.addEventListener('click', () => { const b = $(to); if (b && !b.disabled) b.click(); }); };
+  proxy('qaPing', 'pingBtn'); proxy('qaDrop', 'dropBtn'); proxy('qaHh', 'hhBtn');
+  const paint = (btn, info, at, now) => {
+    const rem = (at != null && isFinite(at)) ? at - now : null;
+    const show = rem != null && rem > -2.5 && rem <= 60;
+    btn.classList.toggle('soon', show && rem > 2.5 && rem <= 15);
+    btn.classList.toggle('fire', show && rem <= 2.5);
+    return show ? (rem <= 0.5 ? 'FIRE' : Math.ceil(rem) + 's') : info;
+  };
+  setInterval(function () {
+    let g; try { g = G; } catch (e) { return; }
+    if (!g || !g.weapons || !g.trr) return;
+    const w = g.weapons, now = g.time, manual = !(g.auto && g.auto.weapons);
+    const dcAt = manual ? (g.trr.plotterAligned ? g.trr.plotterManualFire : null) : g.trr.lockedFire;
+    const hhAt = manual ? (g.trr.plotterAligned ? g.trr.plotterManualHhFire : null) : g.trr.hhLockedFire;
+    const drop = $('qaDrop'), hh = $('qaHh'), ping = $('qaPing');
+    if (drop) { drop.disabled = w.dcAmmo <= 0; $('qaDropInfo').textContent = paint(drop, '×' + w.dcAmmo, dcAt, now); }
+    if (hh) {
+      const cd = w.hhReloadUntil - now;
+      hh.disabled = w.hhAmmo <= 0 || cd > 0;
+      $('qaHhInfo').textContent = cd > 0 && w.hhAmmo > 0 ? Math.ceil(cd) + 's' : paint(hh, '×' + w.hhAmmo, hhAt, now);
+      if (hh.disabled) hh.classList.remove('soon', 'fire');
+    }
+    if (ping) { const src = $('pingBtn'); ping.disabled = !!(src && src.disabled); }
+  }, 200);
+})();
+</script>
 <script id="start-groups-js">
 /* 시작 화면을 성격별로 묶는다 — 표시 전용.
    학습관·시나리오가 나중에 끼워 넣는 카드(#lrnOpenStart·#scOpenStart)도
