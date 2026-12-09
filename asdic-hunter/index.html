@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: ASDIC HUNTER v31.44 「BEARING CUTS」 — 방위 컷 연습 추가 · 시작 옵션 "방위 측정: 수동 컷"(반향은 다이얼 방위, 컷으로 가운데) // 이전: v31.43 「INTERCEPT CLASS」 — 임검침로 교실(방위끌림·계산법·연습) 추가 · 표적 탭 임검침로를 실제 충돌침로로 계산 // 이전: v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
+<!-- BUILD: ASDIC HUNTER v31.45 「TIDY START」 — 시작 화면 정리(배우기 2열 타일·초계 카드 압축·만들기 버튼 통일) // 이전: v31.44 「BEARING CUTS」 — 방위 컷 연습 추가 · 시작 옵션 "방위 측정: 수동 컷"(반향은 다이얼 방위, 컷으로 가운데) // 이전: v31.43 「INTERCEPT CLASS」 — 임검침로 교실(방위끌림·계산법·연습) 추가 · 표적 탭 임검침로를 실제 충돌침로로 계산 // 이전: v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
 
 <html lang="ko">
 <head>
@@ -28645,7 +28645,7 @@ html body #dScale, html body #dTime, html body #dFilter, html body #dCam, html b
   const OV = $('icOverlay'); if (!OV) return;
   const KO = {
     title: '임검침로 교실', tabDrift: '① 방위끌림', tabCalc: '② 계산법', tabDrill: '③ 연습',
-    entryTitle: '임검침로 교실', entryDesc: '방위끌림을 읽고, 적함의 숫자(방위·침로·속력)만 보고 적함과 만나는 침로를 구하는 법을 익힙니다. 그림으로 보고, 계산하고, 직접 달려 봅니다.',
+    entryTitle: '임검침로 교실', entryDesc: '방위끌림을 읽고 적과 만나는 침로를 구합니다.',
     openTarget: '임검침로 구하는 법 배우기 →',
     driftLead: '적함이 보이는 <b>방위</b>가 시간이 지나도 그대로인데 <b>거리</b>만 줄어든다면, 두 배는 같은 점에서 만납니다. 이것이 <b>임검침로(충돌침로)</b>입니다. 아래에서 내 침로를 돌려 보세요.',
     brgNow: '지금 방위', rate: '방위끌림', rng: '거리', myCourse: '내 침로',
@@ -28676,7 +28676,7 @@ html body #dScale, html body #dTime, html body #dFilter, html body #dCam, html b
   };
   const EN = {
     title: 'Intercept Course Class', tabDrift: '① Bearing drift', tabCalc: '② The sum', tabDrill: '③ Drill',
-    entryTitle: 'Intercept course class', entryDesc: 'Read bearing drift, then work out the course that meets the enemy from its numbers alone (bearing, course, speed). See it, calculate it, then run it.',
+    entryTitle: 'Intercept course class', entryDesc: 'Read bearing drift and find the course that meets the enemy.',
     openTarget: 'Learn how to work out the intercept course →',
     driftLead: 'If the enemy’s <b>bearing</b> stays the same while the <b>range</b> closes, the two ships arrive at the same point. That is the <b>intercept (collision) course</b>. Turn your own course below and watch.',
     brgNow: 'Bearing now', rate: 'Bearing drift', rng: 'Range', myCourse: 'Own course',
@@ -29042,7 +29042,7 @@ body.cut-mode #cutRow{ display:block; }
     rule1: '<b>컷 잡는 순서</b> ① 반향이 들린 방위에서 시작 ② 한쪽으로 1~2°씩 돌리며 PING ③ 반향이 끊기면 그 방위가 <b>컷</b> ④ 반대쪽도 같은 방법 ⑤ 두 컷의 가운데 = 표적 방위.',
     rule2: '<b>속지 않기</b> 빔 가장자리에서는 반향이 들렸다 말았다 합니다. 한 번 안 들렸다고 바로 컷으로 적지 말고, 같은 방위에서 한 번 더 확인하세요. 양쪽을 <b>같은 기준</b>으로만 잡으면 가장자리가 흐려도 가운데는 정확합니다.',
     note: '실전에서 해 보려면 시작 화면 옵션의 "방위 측정"을 <b>수동 컷</b>으로 바꾸세요. 음탐 담당을 수동으로 두면 반향 방위가 다이얼 값으로 보고되고, 음탐 탭에 컷 버튼이 생깁니다. 1943년 무렵 나온 BDI 는 이 작업을 대신해 준 장치입니다.',
-    entryTitle: '방위 컷 연습', entryDesc: '반향이 끊기는 양쪽 끝(컷)을 찾아 가운데로 표적 방위를 잡는 2차대전 음탐사의 기본기를 연습합니다.',
+    entryTitle: '방위 컷 연습', entryDesc: '빔 양쪽 끝(컷)으로 정확한 방위를 잡습니다.',
     optLabel: '방위 측정 (BEARING CUTS)', optOff: '자동 — 반향이 표적 방위를 알려 줌 (기본)', optOn: '수동 컷 — 반향은 다이얼 방위만, 컷으로 가운데를 잡음',
     optNote: '수동 컷은 음탐 담당이 수동일 때만 적용됩니다. 음탐 탭에 1° 조정과 컷 버튼이 생기고, 수동 BDI 는 세기만 보입니다.',
     rowL1: '◄1°', rowR1: '1°►', rowCutL: '◄ 왼쪽 컷', rowCutR: '오른쪽 컷 ►',
@@ -29076,7 +29076,7 @@ body.cut-mode #cutRow{ display:block; }
     rule1: '<b>Taking cuts</b> ① start where the echo was heard ② train 1–2° at a time to one side, pinging ③ where the echo drops out is the <b>cut</b> ④ repeat on the other side ⑤ midway between the cuts = target bearing.',
     rule2: '<b>Don\'t be fooled</b> At the beam edge echoes come and go. Don\'t log a cut on a single miss — ping the same bearing again. As long as both sides use the <b>same rule</b>, a fuzzy edge still gives an accurate centre.',
     note: 'To do this in a patrol, set start option "Bearing measurement" to <b>Manual cuts</b>. With the sonar station on manual, echoes report the dial bearing and cut buttons appear on the SONAR tab. The BDI of 1943 was invented to do this job for the operator.',
-    entryTitle: 'Bearing Cut Drill', entryDesc: 'Practise the WWII operator\'s basic skill: find where the echo drops out on each side and take the bearing midway.',
+    entryTitle: 'Bearing Cut Drill', entryDesc: 'Find both beam edges (cuts) for an exact bearing.',
     optLabel: 'Bearing measurement (BEARING CUTS)', optOff: 'Automatic — echo gives target bearing (default)', optOn: 'Manual cuts — echo gives dial bearing only; take cuts',
     optNote: 'Manual cuts apply only while the sonar station is on manual. The SONAR tab gains 1° training and cut buttons; manual BDI shows strength only.',
     rowL1: '◄1°', rowR1: '1°►', rowCutL: '◄ Left cut', rowCutR: 'Right cut ►',
@@ -29394,6 +29394,41 @@ body.cut-mode #cutRow{ display:block; }
   }, 200);
 })();
 </script>
+<style id="v3145-start-tidy">
+/* v31.45 시작 화면 정리 — 배우기는 같은 모양의 작은 타일 2열, 초계 카드는 촘촘하게, 만들기 버튼은 한 모양으로. */
+#startOverlay #stgLearn{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+#startOverlay #stgLearn > .sth{ grid-column:1 / -1; margin-bottom:0; }
+#startOverlay #stgLearn > .diffcard,
+#startOverlay #stgLearn > #startTut,
+#startOverlay #stgLearn > #startReplay{
+  margin:0 !important; width:auto; min-height:62px !important; height:auto; padding:9px 11px !important; border-radius:8px !important;
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start; text-align:left;
+  background:linear-gradient(135deg, rgba(30,38,45,0.96), rgba(19,24,28,0.98)) !important;
+  border:1px solid var(--steel,#33413b) !important; box-shadow:none !important; }
+#startOverlay #stgLearn > .diffcard .dt{ font-size:15.5px !important; letter-spacing:1px; line-height:1.2; color:var(--amber,#ffb020) !important; text-shadow:none !important; }
+#startOverlay #stgLearn > .diffcard .dd{ font-size:11px !important; line-height:1.38 !important; margin-top:3px;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#startOverlay #stgLearn > #startTut, #startOverlay #stgLearn > #startReplay{
+  font-family:'Bebas Neue',sans-serif; font-size:15.5px !important; font-weight:normal !important; letter-spacing:1px; color:var(--amber,#ffb020) !important; cursor:pointer; line-height:1.2; }
+#startOverlay #stgLearn > #startTut .tsub, #startOverlay #stgLearn > #startReplay .tsub{
+  display:block; font-family:var(--font-body, inherit); font-size:11px; letter-spacing:0; color:var(--paper-dim,#7f9a8d); margin-top:3px; line-height:1.38; font-weight:normal; }
+#startOverlay #stgLearn > .trainingcard{ border-color:var(--phosphor-dim,#1c6b47) !important; }
+#startOverlay #stgLearn > #lrnOpenStart{ border-color:rgba(120,190,220,0.55) !important; }
+/* 초계 카드: 여백과 글자를 줄여 한 화면에 더 많이 */
+#startOverlay #stgPatrol > .diffcard{ min-height:0 !important; padding:10px 14px !important; margin:0 0 6px !important; }
+#startOverlay #stgPatrol > .diffcard .dt{ font-size:18px !important; }
+#startOverlay #stgPatrol > .diffcard .dd{ font-size:11.5px !important; line-height:1.42 !important; margin-top:2px; }
+/* 만들기: 같은 모양, 강조색은 왼쪽 띠로만 */
+#startOverlay #stgMake > button{ background:var(--panel2,#171c1e) !important; color:var(--paper,#cfe6d8) !important;
+  border:1px solid var(--steel,#33413b) !important; border-left-width:3px !important; border-radius:6px !important;
+  min-height:42px; padding:8px 14px !important; font-size:13px !important; margin:5px 0 0 !important; }
+#startOverlay #stgMake > #startMod{ border-left-color:var(--phosphor,#3dffa0) !important; }
+#startOverlay #stgMake > #startCrewStudio{ border-left-color:var(--amber,#c89449) !important; }
+#startOverlay #stgMake > #startScenStudio{ border-left-color:#7fd6a4 !important; }
+#startOverlay .stgroup{ margin-top:14px; }
+@media (max-width:380px){ #startOverlay #stgLearn > .diffcard .dt, #startOverlay #stgLearn > #startTut, #startOverlay #stgLearn > #startReplay{ font-size:14px !important; letter-spacing:0.5px; } }
+@media (max-width:330px){ #startOverlay #stgLearn{ grid-template-columns:1fr; } }
+</style>
 <script id="start-groups-js">
 /* 시작 화면을 성격별로 묶는다 — 표시 전용.
    학습관·시나리오가 나중에 끼워 넣는 카드(#lrnOpenStart·#scOpenStart)도
@@ -29403,7 +29438,7 @@ body.cut-mode #cutRow{ display:block; }
   if (!SO) return;
   const GROUPS = [
     { id: 'stgLearn', key: 'ui.start.group.learn', ko: '배우기',
-      want: ['#lrnOpenStart', '#icOpenStart', '#cutOpenStart', '#startTut', '.diffcard[data-diff="training"]', '#startReplay'] },
+      want: ['#startTut', '.diffcard[data-diff="training"]', '#lrnOpenStart', '#icOpenStart', '#cutOpenStart', '#startReplay'] },
     { id: 'stgPatrol', key: 'ui.start.group.patrol', ko: '초계',
       want: ['.diffcard[data-diff="recruit"]', '.diffcard[data-diff="sailor"]',
              '.diffcard[data-diff="veteran"]', '.diffcard[data-diff="ace"]',
@@ -29445,7 +29480,22 @@ body.cut-mode #cutRow{ display:block; }
       if (!boxes.every((b, i) => b === tail[i])) for (const b of boxes) SO.appendChild(b);
     } catch (e) {} finally { busy = false; }
   }
-  arrange();
+  /* v31.45 타일 부제 — 버튼 두 개에도 카드처럼 한 줄 설명을 단다(라벨은 i18n 이 바꾸므로 span 만 덧붙인다) */
+  const SUB = {
+    startTut: { ko: '화면별 조작을 단계별로', en: 'Step-by-step controls', ja: '画面ごとの操作を順に' },
+    startReplay: { ko: '저장한 초계 다시 보기', en: 'Review a saved patrol', ja: '保存した哨戒を見直す' } };
+  function subs() {
+    const L = (window.I18N && window.I18N.lang) || 'ko';
+    for (const id in SUB) { const b = document.getElementById(id); if (!b) continue;
+      /* 타일 제목 끝의 화살표는 좁은 화면에서 혼자 줄바꿈되므로 뗀다 */
+      for (const nd of Array.prototype.slice.call(b.childNodes)) if (nd.nodeType === 3 && /\s*[→➜]\s*$/.test(nd.nodeValue)) nd.nodeValue = nd.nodeValue.replace(/\s*[→➜]\s*$/, '');
+      let sp = b.querySelector('.tsub'); const txt = SUB[id][L] || SUB[id].en;
+      if (!sp) { sp = document.createElement('span'); sp.className = 'tsub'; b.appendChild(sp); }
+      if (sp.textContent !== txt) sp.textContent = txt; }
+  }
+  arrange(); subs();
+  try { if (window.I18N && window.I18N.onChange) window.I18N.onChange(subs); } catch (e) {}
+  setTimeout(subs, 1500);
   /* 학습관·시나리오가 카드를 그룹 '안쪽'에 끼워 넣는 경우까지 잡는다 */
   try { new MutationObserver(arrange).observe(SO, { childList: true, subtree: true }); } catch (e) {}
   /* 언어를 바꾸면 머리글도 함께 갈린다 */

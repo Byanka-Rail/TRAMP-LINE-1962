@@ -10,8 +10,8 @@ android {
         applicationId 'com.byankarail.asdic'
         minSdk 26
         targetSdk 35
-        versionCode 3144
-        versionName '31.44'
+        versionCode 3145
+        versionName '31.45'
     }
 
     // 개인 설치용 고정 서명 키 — 키가 바뀌면 덮어쓰기 설치가 막힌다. Play Store 배포용으로 쓰지 말 것.
