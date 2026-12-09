@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: ASDIC HUNTER v31.43 「INTERCEPT CLASS」 — 임검침로 교실(방위끌림·계산법·연습) 추가 · 표적 탭 임검침로를 실제 충돌침로로 계산 // 이전: v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
+<!-- BUILD: ASDIC HUNTER v31.44 「BEARING CUTS」 — 방위 컷 연습 추가 · 시작 옵션 "방위 측정: 수동 컷"(반향은 다이얼 방위, 컷으로 가운데) // 이전: v31.43 「INTERCEPT CLASS」 — 임검침로 교실(방위끌림·계산법·연습) 추가 · 표적 탭 임검침로를 실제 충돌침로로 계산 // 이전: v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
 
 <html lang="ko">
 <head>
@@ -10979,6 +10979,12 @@ function trainingAssistPlaceTarget() {
   A.placedAt = G.time; A.placedSubId = sub.id;
   return sub;
 }
+/* v31.44 수동 컷 — 음탐 담당이 수동이면 반향은 '다이얼 방위'만 알려 준다(빔 폭 ±15° 안 어디든).
+   정확한 방위는 함장이 양쪽 컷의 가운데로 잡는다. 자동 음탐 담당은 기존처럼 정밀 방위를 낸다. */
+function cutReportBearing(tb, p) {
+  if (typeof window !== 'undefined' && window.__cutMode && G.auto && !G.auto.sonar) return norm360(G.sonar.trainedBearing + gauss(0.6));
+  return norm360(tb + gauss(0.5 + p * 2));
+}
 function fireActivePing(isAuto) {
   const ship = G.ship, so = G.sonar;
   /* 시나리오 규칙: 능동 핑 금지 (패시브 전용 임무) */
@@ -11037,7 +11043,7 @@ function fireActivePing(isAuto) {
        접촉으로는 잡히지만 TRR 사격해는 끝내 나오지 않는다. */
     const precG = clamp(off / BEAM_HALF, 0.1, 1);
     so.pings.push({ fireT: G.time, arriveT: G.time + travel, hit: true, resolved: false,
-      bearing: norm360(trueBrg + gauss(0.5 + precG * 2)),
+      bearing: cutReportBearing(trueBrg, precG),
       range: Math.max(20, range + gauss(range * 0.02 + 8)),
       doppler: 'STEADY', depth: bestGhost.depth, shipX: ship.x, shipY: ship.y,
       subId: null, ghost: bestGhost.kind });
@@ -11049,7 +11055,7 @@ function fireActivePing(isAuto) {
   const radial = (sv.x - hv.x) * lv.x + (sv.y - hv.y) * lv.y;
   let dop = 'STEADY'; if (radial < -0.6) dop = 'UP'; else if (radial > 0.6) dop = 'DOWN';
   const prec = clamp(off / BEAM_HALF, 0.1, 1);
-  so.pings.push({ fireT: G.time, arriveT: G.time + travel, hit: true, resolved: false, bearing: norm360(trueBrg + gauss(0.5 + prec * 2)), range: Math.max(20, range + gauss(range * 0.02 + 8)), doppler: dop, depth: sub.depth, shipX: ship.x, shipY: ship.y, subId: echoSubId });
+  so.pings.push({ fireT: G.time, arriveT: G.time + travel, hit: true, resolved: false, bearing: cutReportBearing(trueBrg, prec), range: Math.max(20, range + gauss(range * 0.02 + 8)), doppler: dop, depth: sub.depth, shipX: ship.x, shipY: ship.y, subId: echoSubId });
 }
 
 /* v31.22 수동 소나 접촉 유지
@@ -11059,6 +11065,7 @@ function fireActivePing(isAuto) {
    표적이 급변침/근접 통과 등으로 빔을 빠져나가 새 관측이 끊기면 기존
    contactStatus 규칙에 따라 자연스럽게 상실되고, 그 뒤에는 다시 수동 수색이다. */
 function manualSonarTrackContact() {
+  if (typeof window !== 'undefined' && window.__cutMode) return null;   /* v31.44 수동 컷: 조준은 함장 몫 */
   if (!G || !G.sonar || !G.contacts || G.auto.sonar || !G.designated) return null;
   const c = G.contacts.find(x => x.id === G.designated);
   if (!c || c.sunk || c.withdrawn || c.lost) return null;
@@ -14169,6 +14176,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
     G.sonar.trainedBearing = norm360(G.sonar.trainedBearing + delta);
     crewSayT('aim', '음탐사', (delta < 0) ? TT('crew.line.aim.a') : TT('crew.line.aim.b'), 1.2);
   }
+  window.__nudgeBearing = nudgeBearing;   /* v31.44 컷 줄의 1° 조정 */
   document.getElementById('aimLeftBtn').addEventListener('click', () => nudgeBearing(-5));
   document.getElementById('aimRightBtn').addEventListener('click', () => nudgeBearing(5));
   els.autoSearchToggle.addEventListener('click', cycleAutoSearchDirection);
@@ -14891,7 +14899,13 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
 
     // BDI 마커
     const bdi = G.sonar.bdi;
-    if (bdi.strength > 0.04) {
+    if (window.__cutMode && !G.auto.sonar && bdi.strength > 0.04) {
+      /* v31.44 수동 컷 — BDI 이전 장비: 소리 세기만 알고 좌우는 모른다 */
+      els.bdiMarker.style.opacity = Math.min(1, bdi.strength * 1.6).toFixed(2);
+      els.bdiMarker.style.left = '50%';
+      els.bdiMarker.style.background = '#7f9a8d';
+      els.bdiHint.textContent = window.__cutBdiHint || '—';
+    } else if (bdi.strength > 0.04) {
       els.bdiMarker.style.opacity = Math.min(1, bdi.strength * 1.6).toFixed(2);
       els.bdiMarker.style.left = (50 + bdi.deviation * 46).toFixed(1) + '%';
       if (Math.abs(bdi.deviation) < 0.12) {
@@ -28919,6 +28933,435 @@ html body #dScale, html body #dTime, html body #dFilter, html body #dCam, html b
 })();
 </script>
 
+<style id="cut-class-css">
+/* ── v31.44 방위 컷 연습 + 실전 수동 컷 ── */
+#cutOverlay{ position:fixed; inset:0; z-index:9000; display:none; background:rgba(3,6,5,0.96); color:var(--paper,#cfe6d8);
+  font-family:'Share Tech Mono',monospace; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+#cutOverlay.show{ display:block; }
+#cutBox{ max-width:480px; margin:0 auto; padding:10px 12px calc(24px + env(safe-area-inset-bottom,0px)); }
+#cutHead{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:env(safe-area-inset-top,0px); }
+#cutHead h2{ margin:0; font-family:'Bebas Neue',sans-serif; font-weight:normal; letter-spacing:2px; font-size:22px; color:var(--phosphor,#3dffa0); }
+#cutClose{ min-width:44px; min-height:44px; background:#171c1e; color:var(--paper,#cfe6d8); border:1px solid var(--steel,#33413b); border-radius:5px; font-size:18px; cursor:pointer; }
+#cutOverlay .cvDark{ background:#04100b; border:1px solid var(--steel,#33413b); border-radius:6px; overflow:hidden; }
+#cutOverlay .cvDark canvas{ display:block; width:100%; height:auto; }
+#cutScope{ aspect-ratio:1/0.62; } #cutStrip{ aspect-ratio:1/0.36; }
+#cutOverlay .cutBtns{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0; }
+#cutOverlay .cutBtns .icBtn{ width:100%; }
+#cutPing{ width:100%; min-height:52px; margin:6px 0; font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px;
+  color:#04100b; background:var(--phosphor,#3dffa0); border:0; border-radius:6px; cursor:pointer; }
+#cutPing:disabled{ opacity:.45; }
+#cutPing:active{ filter:brightness(1.2); }
+#cutOverlay .cutOpts{ display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--paper-dim,#7f9a8d); margin:8px 0; }
+#cutOverlay .cutOpts label{ display:flex; align-items:center; gap:5px; min-height:32px; cursor:pointer; }
+#cutOverlay .cutMarked{ color:var(--amber,#ffb020); }
+/* 실전 음탐 탭의 컷 줄 */
+#cutRow{ display:none; margin:4px 0 2px; }
+body.cut-mode #cutRow{ display:block; }
+#cutRow .cutr{ display:grid; grid-template-columns:0.8fr 1.2fr 1.2fr 0.8fr; gap:4px; }
+#cutRow button{ min-height:40px; background:linear-gradient(180deg,#232a2d,#171c1e); color:var(--paper,#cfe6d8);
+  border:1px solid var(--steel,#33413b); border-radius:5px; font-family:'Share Tech Mono',monospace; font-size:12px; cursor:pointer; padding:0 2px; }
+#cutRow button.cut{ color:var(--amber,#ffb020); border-color:#7a5a25; }
+#cutRow button.cut.set{ background:rgba(255,176,32,0.14); }
+#cutStat{ font-size:11px; color:var(--paper-dim,#7f9a8d); text-align:center; margin-top:3px; line-height:1.4; min-height:15px; }
+#cutStat b{ color:var(--amber,#ffb020); font-weight:normal; }
+#cutStat a{ color:var(--phosphor,#3dffa0); text-decoration:underline; cursor:pointer; margin-left:6px; }
+#optCutWrap select{ width:100%; }
+</style>
+
+<div id="cutOverlay" role="dialog" aria-modal="true" aria-labelledby="cutTitle">
+  <div id="cutBox">
+    <div id="cutHead"><h2 id="cutTitle"></h2><button id="cutClose" type="button" aria-label="close">✕</button></div>
+    <p class="icLead" id="cutLead"></p>
+    <div class="cvDark"><canvas id="cutScope" width="720" height="446"></canvas></div>
+    <div class="icRead">
+      <div><span id="cutL1"></span><b id="cutDial">000°</b></div>
+      <div><span id="cutL2"></span><b id="cutLast">—</b></div>
+      <div><span id="cutL3"></span><b id="cutMid">—</b></div>
+    </div>
+    <div class="icRow">
+      <button class="icBtn" type="button" data-cd="-5">◄5°</button><button class="icBtn" type="button" data-cd="-1">◄1°</button>
+      <span class="val" id="cutDial2">000°</span>
+      <button class="icBtn" type="button" data-cd="1">1°►</button><button class="icBtn" type="button" data-cd="5">5°►</button>
+    </div>
+    <button id="cutPing" type="button">PING</button>
+    <div class="cutBtns">
+      <button class="icBtn alt" type="button" id="cutMarkL"></button>
+      <button class="icBtn alt" type="button" id="cutMarkR"></button>
+    </div>
+    <div class="cvDark"><canvas id="cutStrip" width="720" height="260"></canvas></div>
+    <p class="icSmall" id="cutStripNote"></p>
+    <div class="icVerdict" id="cutVerdict"></div>
+    <div class="cutBtns">
+      <button class="icBtn go" type="button" id="cutJudge"></button>
+      <button class="icBtn" type="button" id="cutNew"></button>
+    </div>
+    <div class="cutOpts">
+      <label><input type="checkbox" id="cutShow"> <span id="cutShowL"></span></label>
+      <label><input type="checkbox" id="cutMove"> <span id="cutMoveL"></span></label>
+      <label><input type="checkbox" id="cutSound" checked> <span id="cutSoundL"></span></label>
+    </div>
+    <p class="icSmall" id="cutStreak"></p>
+    <div class="icRule" id="cutRule1"></div>
+    <div class="icRule" id="cutRule2"></div>
+    <p class="icSmall" id="cutNote"></p>
+  </div>
+</div>
+
+<script id="cut-class-js">
+/* v31.44 — 방위 컷(cut) 연습과 실전 '수동 컷' 모드
+   2차대전 초·중기 ASDIC 은 반향이 돌아온 '다이얼 방위'만 알려 준다. 빔이 넓어(게임 기준 ±15°)
+   다이얼이 표적 정중앙이라는 보장이 없으므로, 음탐사는 송수파기를 조금씩 돌려 반향이 끊기는
+   왼쪽·오른쪽 끝(컷)을 찾고 그 가운데를 표적 방위로 보고했다.
+   · 연습: 숨은 표적 하나, 다이얼을 1°/5° 씩 돌리며 PING, 양쪽 컷을 기록하고 판정.
+   · 실전: 시작 옵션 '방위 측정 — 수동 컷'. 음탐 담당이 수동이면 반향 방위가 다이얼 값으로
+     보고되고, 수동 BDI 는 세기만 보인다. 음탐 탭의 컷 버튼으로 가운데를 잡는다. */
+(function () {
+  const $ = id => document.getElementById(id);
+  const lang = () => { try { return (window.I18N && window.I18N.lang) || 'ko'; } catch (e) { return 'ko'; } };
+  const KO = {
+    title: '방위 컷 연습',
+    lead: '소나 빔은 손전등처럼 폭이 있어서, 반향이 들렸다고 표적이 <b>빔 정중앙</b>에 있는 건 아닙니다. 다이얼을 조금씩 돌리며 PING 을 쳐서 반향이 <b>끊기는 왼쪽 끝과 오른쪽 끝(컷)</b>을 찾고, 그 <b>가운데</b>를 표적 방위로 잡으세요.',
+    l1: '다이얼', l2: '마지막 핑', l3: '컷 가운데',
+    echo: '반향 ●', none: '없음 ○', wait: '…',
+    markL: '◄ 왼쪽 컷 기록', markR: '오른쪽 컷 기록 ►',
+    markedL: '◄ 왼쪽 컷 {b}°', markedR: '오른쪽 컷 {b}° ►',
+    judge: '판정', newT: '새 표적',
+    showT: '표적 보이기(처음 배울 때)', moveT: '움직이는 표적', soundT: '소리',
+    stripNote: '기록지: 가로가 방위, 아래로 갈수록 최근 핑입니다. ● 반향, ○ 반향 없음, 주황 선이 기록한 컷.',
+    start: '{b}° 에서 첫 반향이 들렸습니다. 다이얼을 한쪽으로 돌리며 반향이 끊기는 곳을 찾으세요.',
+    needBoth: '왼쪽 컷과 오른쪽 컷을 모두 기록해야 판정할 수 있습니다.',
+    badOrder: '왼쪽 컷이 오른쪽 컷보다 오른쪽에 있습니다. 다시 기록하세요.',
+    tooNarrow: '두 컷 사이가 {w}° 밖에 안 됩니다. 빔 폭(대략 20°)보다 훨씬 좁으니, 빔 가장자리에서 시작했거나 우연히 한 번 못 들은 것입니다. 반향이 들리는 쪽으로 더 가서 다시 찾아보세요.',
+    tooWide: '두 컷 사이가 {w}° 입니다. 빔 폭보다 훨씬 넓습니다 — 한쪽 컷이 너무 멀리 기록됐습니다.',
+    res: '컷 {l}°–{r}° → 가운데 <b>{m}°</b> · 실제 {t}° · 오차 {e}°',
+    great: '정확합니다. 실전이라면 이 방위로 플로팅해도 됩니다.',
+    ok: '쓸 만합니다. 양쪽 컷을 같은 기준(반향이 처음 끊긴 방위)으로 잡으면 더 좋아집니다.',
+    bad: '많이 빗나갔습니다. 한 번 안 들린 것은 우연일 수 있으니, 끊겼다 싶으면 같은 방위에서 한 번 더 핑을 쳐 보세요.',
+    moved: ' (표적이 움직이는 동안 {d}° 끌렸습니다 — 컷은 빨리 잡을수록 좋습니다.)',
+    streak: '연속 성공(오차 3° 이내) {n}회 · 최고 {best}회',
+    rule1: '<b>컷 잡는 순서</b> ① 반향이 들린 방위에서 시작 ② 한쪽으로 1~2°씩 돌리며 PING ③ 반향이 끊기면 그 방위가 <b>컷</b> ④ 반대쪽도 같은 방법 ⑤ 두 컷의 가운데 = 표적 방위.',
+    rule2: '<b>속지 않기</b> 빔 가장자리에서는 반향이 들렸다 말았다 합니다. 한 번 안 들렸다고 바로 컷으로 적지 말고, 같은 방위에서 한 번 더 확인하세요. 양쪽을 <b>같은 기준</b>으로만 잡으면 가장자리가 흐려도 가운데는 정확합니다.',
+    note: '실전에서 해 보려면 시작 화면 옵션의 "방위 측정"을 <b>수동 컷</b>으로 바꾸세요. 음탐 담당을 수동으로 두면 반향 방위가 다이얼 값으로 보고되고, 음탐 탭에 컷 버튼이 생깁니다. 1943년 무렵 나온 BDI 는 이 작업을 대신해 준 장치입니다.',
+    entryTitle: '방위 컷 연습', entryDesc: '반향이 끊기는 양쪽 끝(컷)을 찾아 가운데로 표적 방위를 잡는 2차대전 음탐사의 기본기를 연습합니다.',
+    optLabel: '방위 측정 (BEARING CUTS)', optOff: '자동 — 반향이 표적 방위를 알려 줌 (기본)', optOn: '수동 컷 — 반향은 다이얼 방위만, 컷으로 가운데를 잡음',
+    optNote: '수동 컷은 음탐 담당이 수동일 때만 적용됩니다. 음탐 탭에 1° 조정과 컷 버튼이 생기고, 수동 BDI 는 세기만 보입니다.',
+    rowL1: '◄1°', rowR1: '1°►', rowCutL: '◄ 왼쪽 컷', rowCutR: '오른쪽 컷 ►',
+    statIdle: '반향이 들린 방위에서 한쪽으로 돌리며 핑 → 끊기면 컷.', statAuto: '음탐 담당이 자동입니다 — 버튼을 누르면 수동으로 바뀝니다.',
+    statOne: '{side} 컷 <b>{b}°</b> · 반대쪽을 찾으세요.', sideL: '왼쪽', sideR: '오른쪽',
+    statDone: '컷 {l}°–{r}° → 다이얼을 가운데 <b>{m}°</b> 로 맞췄습니다.', practice: '연습',
+    logDone: '음탐: 컷 {l}°–{r}°, 가운데 {m}° 로 조준합니다.', logWide: '음탐: 두 컷 사이가 {w}° — 너무 넓습니다. 다시 잡겠습니다.',
+    bdiCut: 'BDI 없음(수동 컷) — 세기만', openSonar: '컷 연습'
+  };
+  const EN = {
+    title: 'Bearing Cut Drill',
+    lead: 'A sonar beam is wide like a torch beam, so hearing an echo does not mean the target is <b>dead centre</b>. Train the dial a little at a time and PING to find where the echo <b>drops out on the left and on the right (the cuts)</b>; the target bearing is <b>midway</b> between them.',
+    l1: 'Dial', l2: 'Last ping', l3: 'Cut centre',
+    echo: 'Echo ●', none: 'None ○', wait: '…',
+    markL: '◄ Mark left cut', markR: 'Mark right cut ►',
+    markedL: '◄ Left cut {b}°', markedR: 'Right cut {b}° ►',
+    judge: 'Judge', newT: 'New target',
+    showT: 'Show target (learning)', moveT: 'Moving target', soundT: 'Sound',
+    stripNote: 'Record: bearing across, newest ping at the bottom. ● echo, ○ no echo, amber lines are your cuts.',
+    start: 'First echo heard at {b}°. Train to one side until the echo drops out.',
+    needBoth: 'Mark both a left and a right cut before judging.',
+    badOrder: 'The left cut is to the right of the right cut. Mark them again.',
+    tooNarrow: 'The cuts are only {w}° apart — much narrower than the beam (about 20°). You started at the beam edge or missed one echo by chance; work further towards where the echo is heard and try again.',
+    tooWide: 'The cuts are {w}° apart — far wider than the beam. One cut was marked too far out.',
+    res: 'Cuts {l}°–{r}° → centre <b>{m}°</b> · true {t}° · error {e}°',
+    great: 'Spot on. You could plot this bearing in action.',
+    ok: 'Usable. Mark both cuts by the same rule (first bearing where the echo is lost) to tighten it.',
+    bad: 'Well off. One missed echo can be chance — when it seems to drop out, ping the same bearing once more.',
+    moved: ' (The target drifted {d}° while you worked — take cuts quickly.)',
+    streak: 'Streak (within 3°) {n} · best {best}',
+    rule1: '<b>Taking cuts</b> ① start where the echo was heard ② train 1–2° at a time to one side, pinging ③ where the echo drops out is the <b>cut</b> ④ repeat on the other side ⑤ midway between the cuts = target bearing.',
+    rule2: '<b>Don\'t be fooled</b> At the beam edge echoes come and go. Don\'t log a cut on a single miss — ping the same bearing again. As long as both sides use the <b>same rule</b>, a fuzzy edge still gives an accurate centre.',
+    note: 'To do this in a patrol, set start option "Bearing measurement" to <b>Manual cuts</b>. With the sonar station on manual, echoes report the dial bearing and cut buttons appear on the SONAR tab. The BDI of 1943 was invented to do this job for the operator.',
+    entryTitle: 'Bearing Cut Drill', entryDesc: 'Practise the WWII operator\'s basic skill: find where the echo drops out on each side and take the bearing midway.',
+    optLabel: 'Bearing measurement (BEARING CUTS)', optOff: 'Automatic — echo gives target bearing (default)', optOn: 'Manual cuts — echo gives dial bearing only; take cuts',
+    optNote: 'Manual cuts apply only while the sonar station is on manual. The SONAR tab gains 1° training and cut buttons; manual BDI shows strength only.',
+    rowL1: '◄1°', rowR1: '1°►', rowCutL: '◄ Left cut', rowCutR: 'Right cut ►',
+    statIdle: 'From the echo bearing, train one way pinging → where it drops out is the cut.', statAuto: 'Sonar station is on auto — pressing a button switches it to manual.',
+    statOne: '{side} cut <b>{b}°</b> · now find the other side.', sideL: 'Left', sideR: 'Right',
+    statDone: 'Cuts {l}°–{r}° → dial trained to centre <b>{m}°</b>.', practice: 'Drill',
+    logDone: 'Sonar: cuts {l}°–{r}°, training on centre {m}°.', logWide: 'Sonar: cuts {w}° apart — too wide, taking them again.',
+    bdiCut: 'No BDI (manual cuts) — strength only', openSonar: 'Drill'
+  };
+  const S = (k, v) => { let s = (lang() === 'ko' ? KO : EN)[k]; if (s == null) s = KO[k] || k; if (v) for (const n in v) s = s.split('{' + n + '}').join(v[n]); return s; };
+  const n360 = a => ((a % 360) + 360) % 360;
+  const dif = (a, b) => { let d = n360(b - a); if (d > 180) d -= 360; return d; };   // a→b, 오른쪽 +
+  const f3 = a => String(Math.round(n360(a)) % 360).padStart(3, '0');
+  /* 게임과 같은 빔: ±7° 안은 거의 확실, 7~15° 는 반으로 떨어졌다가 0 */
+  const BH = 7, BD = 15;
+  const gain = o => o <= BH ? 1 - (o / BH) * 0.12 : (o <= BD ? 0.5 * (1 - (o - BH) / (BD - BH)) : 0);
+
+  /* ───────────── 소리 ───────────── */
+  let ac = null;
+  function tone(freq, t0, dur, vol) {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime + t0;
+      o.type = 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(ac.destination); o.start(now); o.stop(now + dur + 0.05);
+    } catch (e) {}
+  }
+
+  /* ───────────── 연습 상태 ───────────── */
+  const st = { tb: 0, dial: 0, range: 1500, drift: 0, t0: 0, pings: [], L: null, R: null, Lt: 0, Rt: 0, busy: false, done: false, c0: 0 };
+  const now = () => performance.now() / 1000;
+  const trueNow = (t) => n360(st.tb + st.drift * ((t == null ? now() : t) - st.t0));
+  function newTarget() {
+    st.dial = Math.round(Math.random() * 71) * 5;
+    st.tb = n360(st.dial + (Math.random() * 2 - 1) * 9);
+    st.range = 1100 + Math.random() * 1100;
+    st.drift = $('cutMove') && $('cutMove').checked ? (Math.random() < 0.5 ? -1 : 1) * (0.06 + Math.random() * 0.08) : 0;
+    st.t0 = now(); st.pings = [{ b: st.dial, echo: true }]; st.L = st.R = null; st.done = false; st.busy = false; st.c0 = st.dial;
+    const v = $('cutVerdict'); v.className = 'icVerdict'; v.innerHTML = S('start', { b: f3(st.dial) });
+    $('cutLast').textContent = S('echo');
+    refresh();
+  }
+  function ping() {
+    if (st.busy || st.done) return;
+    st.busy = true; $('cutPing').disabled = true; $('cutLast').textContent = S('wait');
+    const snd = $('cutSound').checked, o = Math.abs(dif(st.dial, trueNow()));
+    const g = gain(o), heard = Math.random() < g * 0.96;
+    if (snd) tone(1150, 0, 0.32, 0.22);
+    const delay = 0.55 + st.range / 3000;           // 실제 왕복시간을 줄여 연습 템포를 맞춘다
+    if (snd && heard) tone(1150, delay, 0.22, 0.05 + 0.13 * g);
+    setTimeout(() => {
+      st.pings.push({ b: st.dial, echo: heard });
+      if (st.pings.length > 40) st.pings.shift();
+      $('cutLast').textContent = heard ? S('echo') : S('none');
+      st.busy = false; $('cutPing').disabled = false; refresh();
+    }, delay * 1000 + 120);
+    scopeAnim(delay);
+  }
+  function mark(side) {
+    if (st.done) return;
+    if (side === 'L') { st.L = st.dial; st.Lt = now(); } else { st.R = st.dial; st.Rt = now(); }
+    refresh();
+  }
+  function judge() {
+    if (st.done) return;
+    const v = $('cutVerdict');
+    if (st.L == null || st.R == null) { v.className = 'icVerdict warn'; v.innerHTML = S('needBoth'); return; }
+    const w = dif(st.L, st.R);
+    if (w <= 0) { v.className = 'icVerdict warn'; v.innerHTML = S('badOrder'); return; }
+    if (w > 40) { v.className = 'icVerdict warn'; v.innerHTML = S('tooWide', { w: Math.round(w) }); return; }
+    if (w < 8) { v.className = 'icVerdict warn'; v.innerHTML = S('tooNarrow', { w: Math.round(w) }); st.L = st.R = null; refresh(); return; }
+    const mid = n360(st.L + w / 2), tEnd = Math.max(st.Lt, st.Rt), tru = trueNow(tEnd), e = dif(tru, mid);
+    const ae = Math.abs(e);
+    st.done = true;
+    let cls = 'bad', msg = S('bad');
+    if (ae <= 3) { cls = 'good'; msg = S('great'); } else if (ae <= 6) { cls = 'warn'; msg = S('ok'); }
+    let extra = '';
+    if (st.drift) { const d = Math.abs(st.drift * (tEnd - st.t0)); if (d >= 1) extra = S('moved', { d: d.toFixed(0) }); }
+    v.className = 'icVerdict ' + cls;
+    v.innerHTML = S('res', { l: f3(st.L), r: f3(st.R), m: f3(mid), t: f3(tru), e: (e >= 0 ? '+' : '−') + Math.abs(e).toFixed(1) }) + '<br>' + msg + extra;
+    const s = streakGet(); if (ae <= 3) { s.n = (s.n || 0) + 1; s.best = Math.max(s.best || 0, s.n); } else s.n = 0;
+    try { localStorage.setItem('asdicCutStreak', JSON.stringify(s)); } catch (er) {}
+    streakShow(); refresh();
+  }
+  function streakGet() { try { return JSON.parse(localStorage.getItem('asdicCutStreak') || '{}'); } catch (e) { return {}; } }
+  function streakShow() { const s = streakGet(); $('cutStreak').textContent = S('streak', { n: s.n || 0, best: s.best || 0 }); }
+
+  /* ───────────── 그림 ───────────── */
+  let pingAnim = null;
+  function scopeAnim(delay) {
+    const t0 = now(), dur = delay + 0.1;
+    pingAnim = { t0, dur };
+    (function step() { if (!pingAnim) return; drawScope(); if (now() - t0 < dur) requestAnimationFrame(step); else { pingAnim = null; drawScope(); } })();
+  }
+  function drawScope() {
+    const cv = $('cutScope'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    c.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H - 26, R = H - 60;
+    const center = st.c0;                       // 첫 반향 방위를 위로 둔 부분 확대도 (±45°)
+    const span = 45, a2x = a => { const d = dif(center, a); return d; };
+    const rad = d => (d / span) * (Math.PI * 0.42);
+    const pt = (d, r) => [cx + Math.sin(rad(d)) * r, cy - Math.cos(rad(d)) * r];
+    // 배경 눈금
+    c.strokeStyle = 'rgba(61,255,160,0.18)'; c.lineWidth = 1;
+    for (const rr of [R * 0.33, R * 0.66, R]) { c.beginPath(); for (let d = -span; d <= span; d += 1) { const [x, y] = pt(d, rr); d === -span ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); }
+    c.font = '20px "Share Tech Mono", monospace'; c.textAlign = 'center'; c.fillStyle = 'rgba(160,205,185,0.75)';
+    for (let d = -40; d <= 40; d += 10) {
+      const b = n360(center + d), [x1, y1] = pt(d, R), [x2, y2] = pt(d, R + 8);
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      const [tx, ty] = pt(d, R + 22); c.fillText(f3(b), tx, ty);
+    }
+    // 빔(±15 흐림, ±7 진함)
+    const dd = a2x(st.dial);
+    const wedge = (h, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(cx, cy); for (let d = dd - h; d <= dd + h + 0.01; d += 0.5) { const [x, y] = pt(d, R); c.lineTo(x, y); } c.closePath(); c.fill(); };
+    wedge(BD, 'rgba(61,255,160,0.07)'); wedge(BH, 'rgba(61,255,160,0.16)');
+    c.strokeStyle = 'rgba(61,255,160,0.9)'; c.lineWidth = 2; { const [x, y] = pt(dd, R); c.beginPath(); c.moveTo(cx, cy); c.lineTo(x, y); c.stroke(); }
+    // 핑 파면
+    if (pingAnim) { const k = Math.min(1, (now() - pingAnim.t0) / pingAnim.dur); const r = R * (k < 0.5 ? k * 2 : 2 - k * 2);
+      c.strokeStyle = 'rgba(61,255,160,' + (0.8 - k * 0.5).toFixed(2) + ')'; c.lineWidth = 3; c.beginPath();
+      for (let d = dd - BD; d <= dd + BD + 0.01; d += 0.5) { const [x, y] = pt(d, r); d === dd - BD ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); }
+    // 컷
+    const cutLine = (b, lab) => { const d = a2x(b), [x, y] = pt(d, R); c.strokeStyle = 'rgba(255,176,32,0.95)'; c.setLineDash([8, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(x, y); c.stroke(); c.setLineDash([]); c.fillStyle = '#ffb020'; c.fillText(lab, x, y - 30); };
+    if (st.L != null) cutLine(st.L, 'L');
+    if (st.R != null) cutLine(st.R, 'R');
+    if (st.L != null && st.R != null && dif(st.L, st.R) > 0) { const m = n360(st.L + dif(st.L, st.R) / 2), [x, y] = pt(a2x(m), R * 0.9); c.strokeStyle = 'rgba(255,220,140,0.9)'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, cy); c.lineTo(x, y); c.stroke(); }
+    // 표적
+    if (st.done || ($('cutShow') && $('cutShow').checked)) {
+      const tb = trueNow(st.done ? Math.max(st.Lt, st.Rt) : null), r = R * clamp01((st.range - 600) / 2000) * 0.9 + R * 0.08;
+      const [x, y] = pt(a2x(tb), r); c.fillStyle = '#ff5a50'; c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(255,90,80,0.55)'; c.lineWidth = 1.5; c.setLineDash([4, 6]); c.beginPath(); c.moveTo(cx, cy); c.lineTo(x, y); c.stroke(); c.setLineDash([]);
+    }
+    // 자함
+    c.fillStyle = '#3dffa0'; c.beginPath(); c.moveTo(cx, cy - 14); c.lineTo(cx + 8, cy + 8); c.lineTo(cx - 8, cy + 8); c.closePath(); c.fill();
+    c.textAlign = 'left';
+  }
+  const clamp01 = x => Math.max(0, Math.min(1, x));
+  function drawStrip() {
+    const cv = $('cutStrip'); if (!cv) return; const c = cv.getContext('2d'), W = cv.width, H = cv.height;
+    c.clearRect(0, 0, W, H);
+    const span = 30, X = b => W / 2 + (dif(st.c0, b) / span) * (W / 2 - 30);
+    c.font = '18px "Share Tech Mono", monospace'; c.textAlign = 'center';
+    for (let d = -30; d <= 30; d += 5) { const x = X(n360(st.c0 + d)); c.strokeStyle = d % 10 ? 'rgba(61,255,160,0.08)' : 'rgba(61,255,160,0.22)'; c.beginPath(); c.moveTo(x, 26); c.lineTo(x, H - 6); c.stroke();
+      if (d % 10 === 0) { c.fillStyle = 'rgba(160,205,185,0.75)'; c.fillText(f3(st.c0 + d), x, 18); } }
+    const list = st.pings.slice(-14), rowH = (H - 40) / 14;
+    list.forEach((p, i) => { const x = X(p.b), y = 36 + i * rowH + rowH / 2;
+      if (p.echo) { c.fillStyle = '#3dffa0'; c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fill(); }
+      else { c.strokeStyle = '#ff7a70'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 6, 0, Math.PI * 2); c.stroke(); } });
+    for (const [b, lab] of [[st.L, 'L'], [st.R, 'R']]) if (b != null) { const x = X(b); c.strokeStyle = '#ffb020'; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(x, 26); c.lineTo(x, H - 4); c.stroke(); c.setLineDash([]); c.fillStyle = '#ffb020'; c.fillText(lab, x + (lab === 'L' ? -12 : 12), 40); }
+    if (st.done) { const x = X(trueNow(Math.max(st.Lt, st.Rt))); c.strokeStyle = '#ff5a50'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 26); c.lineTo(x, H - 4); c.stroke(); }
+    c.textAlign = 'left';
+  }
+  function refresh() {
+    $('cutDial').textContent = f3(st.dial) + '°'; $('cutDial2').textContent = f3(st.dial) + '°';
+    const ml = $('cutMarkL'), mr = $('cutMarkR');
+    ml.textContent = st.L == null ? S('markL') : S('markedL', { b: f3(st.L) }); ml.classList.toggle('cutMarked', st.L != null);
+    mr.textContent = st.R == null ? S('markR') : S('markedR', { b: f3(st.R) }); mr.classList.toggle('cutMarked', st.R != null);
+    $('cutMid').textContent = (st.L != null && st.R != null && dif(st.L, st.R) > 0) ? f3(st.L + dif(st.L, st.R) / 2) + '°' : '—';
+    drawScope(); drawStrip();
+  }
+  let moveTimer = null;
+  function texts() {
+    $('cutTitle').textContent = S('title'); $('cutLead').innerHTML = S('lead');
+    $('cutL1').textContent = S('l1'); $('cutL2').textContent = S('l2'); $('cutL3').textContent = S('l3');
+    $('cutJudge').textContent = S('judge'); $('cutNew').textContent = S('newT');
+    $('cutShowL').textContent = S('showT'); $('cutMoveL').textContent = S('moveT'); $('cutSoundL').textContent = S('soundT');
+    $('cutStripNote').textContent = S('stripNote'); $('cutRule1').innerHTML = S('rule1'); $('cutRule2').innerHTML = S('rule2'); $('cutNote').innerHTML = S('note');
+    const e1 = $('cutOpenStart'); if (e1) { e1.querySelector('.dt').textContent = S('entryTitle'); e1.querySelector('.dd').textContent = S('entryDesc'); }
+    rowTexts(); optTexts();
+  }
+  let paused = false;
+  function open() {
+    texts(); streakShow();
+    try { if (window.G && window.G.running) { window.G.running = false; paused = true; } } catch (e) {}
+    $('cutOverlay').classList.add('show'); $('cutOverlay').scrollTop = 0;
+    newTarget();
+    clearInterval(moveTimer); moveTimer = setInterval(() => { if (st.drift && ($('cutShow').checked)) drawScope(); }, 250);
+  }
+  function close() {
+    $('cutOverlay').classList.remove('show'); clearInterval(moveTimer);
+    try { if (paused && window.G && !window.G.outcome) window.G.running = true; } catch (e) {}
+    paused = false;
+  }
+
+  /* ───────────── 실전: 시작 옵션 · 음탐 탭 컷 줄 ───────────── */
+  function cutModeOn() { try { return localStorage.getItem('asdicCutMode') === 'on'; } catch (e) { return false; } }
+  function applyMode() { window.__cutMode = cutModeOn(); window.__cutBdiHint = S('bdiCut'); document.body && document.body.classList.toggle('cut-mode', window.__cutMode); }
+  function optTexts() {
+    const w = $('optCutWrap'); if (!w) return;
+    w.querySelector('label').textContent = S('optLabel');
+    const sel = w.querySelector('select'); sel.options[0].textContent = S('optOff'); sel.options[1].textContent = S('optOn');
+    w.querySelector('.optnote').textContent = S('optNote');
+  }
+  function buildOption() {
+    if ($('optCutWrap')) return;
+    const anchor = $('optHhAuto'); if (!anchor) return;
+    const lab = anchor.previousElementSibling && anchor.previousElementSibling.tagName === 'LABEL' ? anchor.previousElementSibling : anchor;
+    const w = document.createElement('div'); w.id = 'optCutWrap';
+    w.innerHTML = '<label class="optlbl" for="optCutMode"></label><select id="optCutMode"><option value="off"></option><option value="on"></option></select><div class="optnote" style="margin:4px 0 0"></div>';
+    lab.parentNode.insertBefore(w, lab);
+    const sel = w.querySelector('select'); sel.value = cutModeOn() ? 'on' : 'off';
+    sel.addEventListener('change', () => { try { localStorage.setItem('asdicCutMode', sel.value); } catch (e) {} applyMode(); });
+    optTexts();
+  }
+  const cut = { L: null, R: null, t: 0 };
+  function rowTexts() {
+    const r = $('cutRow'); if (!r) return;
+    r.querySelector('[data-k="l1"]').textContent = S('rowL1'); r.querySelector('[data-k="r1"]').textContent = S('rowR1');
+    r.querySelector('[data-k="cl"]').textContent = cut.L == null ? S('rowCutL') : '◄ ' + f3(cut.L) + '°';
+    r.querySelector('[data-k="cr"]').textContent = cut.R == null ? S('rowCutR') : f3(cut.R) + '° ►';
+    r.querySelector('[data-k="cl"]').classList.toggle('set', cut.L != null); r.querySelector('[data-k="cr"]').classList.toggle('set', cut.R != null);
+  }
+  function stat(html) { const s = $('cutStat'); if (s) s.innerHTML = html + ' <a data-k="drill">' + S('openSonar') + '</a>'; }
+  function nudge(d) { if (typeof window.__nudgeBearing === 'function') window.__nudgeBearing(d); else if (window.G) window.G.sonar.trainedBearing = n360(window.G.sonar.trainedBearing + d); }
+  function gameCut(side) {
+    const G = window.G; if (!G || !G.sonar) return;
+    if (G.auto && G.auto.sonar) nudge(0);            // 수동으로 전환
+    const b = Math.round(n360(G.sonar.trainedBearing));
+    if (G.time - cut.t > 90) { cut.L = cut.R = null; }  // 오래된 컷은 버린다(표적이 움직였다)
+    cut.t = G.time;
+    if (side === 'L') cut.L = b; else cut.R = b;
+    if (cut.L != null && cut.R != null) {
+      const w = dif(cut.L, cut.R);
+      if (w <= 0 || w > 40) {
+        try { logMsg(S('logWide', { w: Math.round(Math.abs(w)) }), 'sonar'); } catch (e) {}
+        stat(S('logWide', { w: Math.round(Math.abs(w)) })); cut.L = cut.R = null; rowTexts(); return;
+      }
+      const m = n360(cut.L + w / 2);
+      nudge(dif(G.sonar.trainedBearing, m));
+      try { logMsg(S('logDone', { l: f3(cut.L), r: f3(cut.R), m: f3(m) }), 'sonar'); } catch (e) {}
+      stat(S('statDone', { l: f3(cut.L), r: f3(cut.R), m: f3(m) }));
+      cut.L = cut.R = null; rowTexts(); return;
+    }
+    stat(S('statOne', { side: side === 'L' ? S('sideL') : S('sideR'), b: f3(b) })); rowTexts();
+  }
+  function buildRow() {
+    if ($('cutRow')) return;
+    const aim = $('aimRow'); if (!aim) return;
+    const r = document.createElement('div'); r.id = 'cutRow';
+    r.innerHTML = '<div class="cutr"><button type="button" data-k="l1"></button><button type="button" class="cut" data-k="cl"></button><button type="button" class="cut" data-k="cr"></button><button type="button" data-k="r1"></button></div><div id="cutStat"></div>';
+    aim.parentNode.insertBefore(r, aim.nextSibling);
+    r.addEventListener('click', e => {
+      const k = e.target && e.target.getAttribute && e.target.getAttribute('data-k'); if (!k) return;
+      if (k === 'l1') nudge(-1); else if (k === 'r1') nudge(1); else if (k === 'cl') gameCut('L'); else if (k === 'cr') gameCut('R'); else if (k === 'drill') open();
+    });
+    rowTexts();
+    let lastAuto = null, lastLang = lang();
+    setInterval(() => {
+      if (lang() !== lastLang) { lastLang = lang(); texts(); }
+      const G = window.G; if (!window.__cutMode || !G || !G.auto) return;
+      if (G.auto.sonar !== lastAuto || !$('cutStat').textContent) { lastAuto = G.auto.sonar; if (cut.L == null && cut.R == null) stat(G.auto.sonar ? S('statAuto') : S('statIdle')); }
+    }, 500);
+  }
+  function entries() {
+    try {
+      const so = $('lrnOpenStart') && $('lrnOpenStart').parentNode, anchor = $('icOpenStart') ? $('icOpenStart').nextSibling : document.querySelector('.diffcard[data-diff="training"]');
+      if (so && !$('cutOpenStart')) {
+        const c = document.createElement('div'); c.className = 'diffcard'; c.id = 'cutOpenStart'; c.setAttribute('role', 'button'); c.tabIndex = 0;
+        c.innerHTML = '<div class="dt"></div><div class="dd"></div>';
+        c.addEventListener('click', open); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        if (anchor && anchor.parentNode === so) so.insertBefore(c, anchor); else so.appendChild(c);
+      }
+    } catch (e) {}
+    buildOption(); buildRow(); applyMode(); texts();
+  }
+
+  /* 이벤트 */
+  $('cutClose').addEventListener('click', close);
+  $('cutOverlay').addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  $('cutOverlay').querySelectorAll('[data-cd]').forEach(b => b.addEventListener('click', () => { if (st.done) return; st.dial = n360(st.dial + Number(b.getAttribute('data-cd'))); refresh(); }));
+  $('cutPing').addEventListener('click', ping);
+  $('cutMarkL').addEventListener('click', () => mark('L'));
+  $('cutMarkR').addEventListener('click', () => mark('R'));
+  $('cutJudge').addEventListener('click', judge);
+  $('cutNew').addEventListener('click', newTarget);
+  $('cutShow').addEventListener('change', refresh);
+  $('cutMove').addEventListener('change', newTarget);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', entries); else entries();
+  try { window.addEventListener('i18n:changed', texts); document.addEventListener('i18n:changed', texts); } catch (e) {}
+  window.CutClass = { open, close, state: st, gain };
+})();
+</script>
+
 <script id="quick-act-js">
 /* v31.42 빠른 조작 줄 — 원래 버튼을 대신 눌러 준다(판정·튜토리얼·효과음 경로는 그대로). */
 (function () {
@@ -28960,7 +29403,7 @@ html body #dScale, html body #dTime, html body #dFilter, html body #dCam, html b
   if (!SO) return;
   const GROUPS = [
     { id: 'stgLearn', key: 'ui.start.group.learn', ko: '배우기',
-      want: ['#lrnOpenStart', '#icOpenStart', '#startTut', '.diffcard[data-diff="training"]', '#startReplay'] },
+      want: ['#lrnOpenStart', '#icOpenStart', '#cutOpenStart', '#startTut', '.diffcard[data-diff="training"]', '#startReplay'] },
     { id: 'stgPatrol', key: 'ui.start.group.patrol', ko: '초계',
       want: ['.diffcard[data-diff="recruit"]', '.diffcard[data-diff="sailor"]',
              '.diffcard[data-diff="veteran"]', '.diffcard[data-diff="ace"]',
