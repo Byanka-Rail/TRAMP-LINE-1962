@@ -48,7 +48,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--leg2); outl
 #views[data-mode="both"] #v3wrap { border-top: 2px solid var(--rule); }
 #v3 { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 #v3:active { cursor: grabbing; }
-#v3wrap .cap { top: auto; bottom: 8px; }
+#v3wrap .cap { top: auto; bottom: 8px; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 #vmode { position: absolute; right: 8px; top: 6px; z-index: 3; }
 #vmode button { min-height: 32px; min-width: 0; padding: 0 9px; font-family: var(--f-body); }
 #dotwrap { border-left: 2px solid var(--rule); }
@@ -531,7 +531,7 @@ if (typeof module !== 'undefined') module.exports = Sim;
     var sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), depthTest: false, transparent: true, fog: false })); sp.renderOrder = 5; return sp;
   }
   function buildSub() {
-    var T = THREE, L = 90 * U * MS, g = new T.Group(), mat = new T.MeshStandardMaterial({ color: 0x27333d, roughness: 0.5, metalness: 0.2 });
+    var T = THREE, L = 90 * U * MS, g = new T.Group(), mat = new T.MeshStandardMaterial({ color: 0x10171c, roughness: 0.45, metalness: 0.25 });
     var pr = [[0, -.5], [.014, -.47], [.03, -.32], [.048, -.08], [.055, .18], [.051, .34], [.038, .44], [.018, .49], [0, .5]].map(function (q) { return new T.Vector2(q[0] * L, q[1] * L); });
     var hull = new T.LatheGeometry(pr, 28); hull.rotateX(-Math.PI / 2); g.add(new T.Mesh(hull, mat));
     var sail = new T.Mesh(new T.CylinderGeometry(.07 * L, .078 * L, .085 * L, 24), mat); sail.scale.set(.26, 1, 1); sail.position.set(0, .088 * L, -.1 * L); g.add(sail);
@@ -555,30 +555,71 @@ if (typeof module !== 'undefined') module.exports = Sim;
     else { box(.13, .07, .055, .15); box(.14, .05, .035, .08, .055); cyl(.12, .005, .17, .09); cyl(-.04, .02, .07); box(-.2, .06, .035, .12); box(.33, .04, .025, .05); box(.385, .006, .006, .06, .012); box(-.36, .04, .025, .05); box(-.415, .006, .006, .06, .012); }
     return g;
   }
+
+  // 수면: 여러 방향의 물결을 겹쳐 법선을 만들고, 보는 각도에 따라 하늘을 반사한다. 멀어질수록 물결을 눕혀 아지랑이에 섞는다.
+  function waterMat(o) {
+    var T = THREE;
+    return new T.ShaderMaterial({ transparent: o.opacity < 1, depthWrite: o.opacity >= 1, side: T.DoubleSide, extensions: { derivatives: true },
+      uniforms: { uTime: { value: 0 }, uScale: { value: o.scale }, uOpacity: { value: o.opacity }, uNear: { value: 100 }, uFar: { value: 600 }, uSteep: { value: o.steep },
+        uCam: { value: new T.Vector3() }, uFog: { value: new T.Color(o.fog) }, uDeep: { value: new T.Color(o.deep) }, uShallow: { value: new T.Color(o.shallow) }, uSky: { value: new T.Color(o.sky) }, uSun: { value: new T.Vector3(-0.45, 0.5, -0.74).normalize() } },
+      vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: [
+        'precision highp float;',
+        'uniform float uTime, uScale, uOpacity, uNear, uFar, uSteep; uniform vec3 uCam, uFog, uDeep, uShallow, uSky, uSun; varying vec3 vW;',
+        // 화면 한 점이 덮는 넓이(px)보다 잔 물결은 지워서 먼 곳이 자글거리지 않게 한다
+        'float oc(vec2 p, vec2 dir, float f, float sp, float a, float px){ return sin(dot(p, dir) * f + uTime * sp) * a * clamp(1.0 - px * f * 0.55, 0.0, 1.0); }',
+        'float wv(vec2 p, float px){',
+        '  p += 0.7 * vec2(sin(p.y * 0.37 + uTime * 0.21), sin(p.x * 0.31 - uTime * 0.17)) + 0.25 * vec2(sin(p.y * 1.13 - uTime * 0.4), sin(p.x * 0.97 + uTime * 0.33));',
+        '  return oc(p, vec2(0.92, 0.38), 1.0, 0.9, 0.34, px) + oc(p, vec2(-0.31, 0.95), 1.7, -1.1, 0.24, px) + oc(p, vec2(0.71, -0.70), 2.9, 1.6, 0.15, px)',
+        '    + oc(p, vec2(0.15, 0.99), 4.7, 2.2, 0.09, px) + oc(p, vec2(-0.86, -0.51), 7.9, -2.9, 0.055, px) + oc(p, vec2(0.52, 0.85), 13.1, 3.7, 0.03, px); }',
+        'void main(){',
+        '  vec3 toC = uCam - vW; float d = length(toC); vec3 V = toC / d;',
+        '  float fg = smoothstep(uNear, uFar, d);',
+        '  vec2 p = vW.xz * uScale; float px = max(length(dFdx(p)), length(dFdy(p)));',
+        '  float e = max(0.06, px), h0 = wv(p, px);',
+        '  float k = uSteep * (1.0 - fg * 0.85);',
+        '  vec3 n = normalize(vec3((h0 - wv(p + vec2(e, 0.0), px)) / e * k, 1.0, (h0 - wv(p + vec2(0.0, e), px)) / e * k));',
+        '  float fr = pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 3.0);',
+        '  vec3 col = mix(uDeep, uShallow, clamp(0.35 + h0 * 0.35 + n.x * 0.5, 0.0, 1.0));',
+        '  col = mix(col, uSky, clamp(fr * 0.85 + 0.06, 0.0, 1.0));',
+        '  float sp = pow(max(dot(reflect(-uSun, n), V), 0.0), 90.0); col += vec3(1.0, 0.97, 0.9) * sp * 0.9;',
+        '  float crest = smoothstep(0.62, 0.8, h0) * (1.0 - fg); col = mix(col, vec3(0.93, 0.96, 0.97), crest * 0.35);',
+        '  col = mix(col, uFog, fg);',
+        '  gl_FragColor = vec4(col, mix(mix(uOpacity, 1.0, fr * 0.7), 1.0, fg));',
+        '}'].join('\n') });
+  }
+  function skyDome(horizon, zenith) {
+    var T = THREE;
+    return new T.Mesh(new T.SphereGeometry(1, 24, 12), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false,
+      uniforms: { uH: { value: new T.Color(horizon) }, uZ: { value: new T.Color(zenith) } },
+      vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 uH, uZ; varying vec3 vD; void main(){ float y = normalize(vD).y; vec3 c = mix(uH, uZ, pow(clamp(y, 0.0, 1.0), 0.45)); c = mix(c, uH * 0.86, clamp(-y * 6.0, 0.0, 1.0)); gl_FragColor = vec4(c, 1.0); }' }));
+  }
   function init3d() {
     if (!window.THREE) return fail3d();
     var T = THREE, host = $('v3'), r, k;
     try { r = new T.WebGLRenderer({ antialias: true }); } catch (e) { return fail3d(); }
-    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0xe9eef2); host.appendChild(r.domElement);
-    var sc = new T.Scene(); sc.fog = new T.Fog(0xe9eef2, 150, 600);
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setClearColor(0xd6e2e9); host.appendChild(r.domElement);
+    var sc = new T.Scene(); sc.fog = new T.Fog(0xd6e2e9, 150, 600);
+    var sky = skyDome(0xd6e2e9, 0x6f9cc0); sky.scale.setScalar(3000); sky.renderOrder = -1; sc.add(sky);
     var camera = new T.PerspectiveCamera(36, 1, 1, 5000);
     sc.add(new T.HemisphereLight(0xffffff, 0x9fb0bd, 0.95));
     var dl = new T.DirectionalLight(0xffffff, 0.55); dl.position.set(-80, 140, 60); sc.add(dl);
     var p1 = [], p5 = [];
     for (k = -40; k <= 40; k++) { var a = k % 5 === 0 ? p5 : p1; a.push(new T.Vector3(k * 10, 0, -400), new T.Vector3(k * 10, 0, 400), new T.Vector3(-400, 0, k * 10), new T.Vector3(400, 0, k * 10)); }
     var grid = new T.Group();
-    grid.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(p1), new T.LineBasicMaterial({ color: 0xb4c4d1 })));
-    grid.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(p5), new T.LineBasicMaterial({ color: 0x7f94a6 })));
-    sc.add(grid);
-    var sea = new T.Mesh(new T.PlaneGeometry(2400, 2400), new T.MeshBasicMaterial({ color: 0x9fc3da, transparent: true, opacity: 0.36, depthWrite: false, side: T.DoubleSide })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.03; sea.renderOrder = 2; sc.add(sea);
-    var bed = new T.Mesh(new T.PlaneGeometry(2400, 2400), new T.MeshBasicMaterial({ color: 0xc9cec8 })); bed.rotation.x = -Math.PI / 2; bed.position.y = -300 * U * VE; sc.add(bed);
+    grid.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(p1), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16 })));
+    grid.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(p5), new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.38 })));
+    grid.position.y = 0.04; grid.renderOrder = 3; sc.add(grid);
+    var sea = new T.Mesh(new T.PlaneGeometry(6000, 6000), waterMat({ scale: 1.15, opacity: 0.62, steep: 0.5, fog: 0xd6e2e9, deep: 0x17506f, shallow: 0x3f8fae, sky: 0xcfe0ea })); sea.rotation.x = -Math.PI / 2; sea.position.y = -0.03; sea.renderOrder = 2; sc.add(sea);
+    var bed = new T.Mesh(new T.PlaneGeometry(2400, 2400), new T.MeshBasicMaterial({ color: 0x2f5d78 })); bed.rotation.x = -Math.PI / 2; bed.position.y = -300 * U * VE; sc.add(bed);
     var sub = buildSub(); sc.add(sub);
     var anchor = new T.Group(); sc.add(anchor);
-    var ring = new T.Mesh(new T.RingGeometry(6.45, 6.6, 64), new T.MeshBasicMaterial({ color: 0x16202a, side: T.DoubleSide, transparent: true, opacity: 0.6 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; anchor.add(ring);
+    var ring = new T.Mesh(new T.RingGeometry(6.4, 6.6, 64), new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide, transparent: true, opacity: 0.6 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; anchor.add(ring);
     var baf = new T.Mesh(new T.CircleGeometry(15, 24, Math.PI * 4 / 3, Math.PI / 3), new T.MeshBasicMaterial({ color: 0x566472, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide })); baf.rotation.x = -Math.PI / 2; baf.position.y = 0.04; anchor.add(baf);
     V = { r: r, sc: sc, camera: camera, grid: grid, sea: sea, bed: bed, sub: sub, anchor: anchor, key: '',
-      own: mkLine(0x16202a, 1), sol: mkLine(0xc0322c, 1), tru: mkLine(0x23794d, 1), brg: mkLine(0x16202a, 0.3, true), stem: mkLine(0x16202a, 0.7),
-      lOwn: mkLabel('자함', '#16202a'), lSol: mkLabel('해석', '#c0322c'), lTru: mkLabel('실제', '#23794d'), lN: mkLabel('북', '#566472'), dyn: new T.Group() };
+      sky: sky, own: mkLine(0xffffff, 1), sol: mkLine(0xe0362f, 1), tru: mkLine(0x7dffb0, 1), brg: mkLine(0x0b141b, 0.42, true), stem: mkLine(0xffffff, 0.75),
+      lOwn: mkLabel('자함', '#16202a'), lSol: mkLabel('해석', '#c0322c'), lTru: mkLabel('실제', '#12603a'), lN: mkLabel('북', '#566472'), dyn: new T.Group() };
     ['own', 'sol', 'tru', 'brg', 'stem', 'lOwn', 'lSol', 'lTru', 'lN', 'dyn'].forEach(function (n) { sc.add(V[n]); });
     V.col = new T.Mesh(new T.CylinderGeometry(1.1, 2, 1, 20), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 })); sc.add(V.col);
     V.wave = new T.Mesh(new T.RingGeometry(2.4, 3, 48), new T.MeshBasicMaterial({ color: 0xc0322c, transparent: true, opacity: 0.8, side: T.DoubleSide, depthWrite: false })); V.wave.rotation.x = -Math.PI / 2; sc.add(V.wave);
@@ -613,7 +654,7 @@ if (typeof module !== 'undefined') module.exports = Sim;
     V.anchor.position.copy(P(o.x, o.y, 0)); V.anchor.rotation.y = -o.crs * D2R;
     V.grid.position.set(Math.round(o.x / snap) * snap * U, 0, -Math.round(o.y / snap) * snap * U);
     V.sea.position.x = V.bed.position.x = o.x * U; V.sea.position.z = V.bed.position.z = -o.y * U;
-    var show = M.cheat || M.status !== 'run', key = [M.t, M.marks.length, M.sol.R, M.sol.crs, M.sol.spd, show, M.sol.fix ? M.sol.fix.t : 0].join('|');
+    var show = M.cheat || M.status !== 'run', key = [M.t, Math.round(interpF * 40), M.marks.length, M.sol.R, M.sol.crs, M.sol.spd, show, M.sol.fix ? M.sol.fix.t : 0].join('|');
     if (key !== V.key) {
       V.key = key;
       var a = M.track.map(function (q) { return SP(q[0], q[1]); }); a.push(SP(o.x, o.y)); setPts(V.own, a);
@@ -624,7 +665,8 @@ if (typeof module !== 'undefined') module.exports = Sim;
     }
     var dist = span * U * 0.78 / Math.max(0.62, Math.min(1, w / h)), tg = P(o.x, o.y, 25), wpp = 2 * dist * Math.tan(18 * D2R) / h;
     V.camera.position.set(tg.x + dist * Math.cos(cam3.el) * Math.sin(cam3.az), tg.y + dist * Math.sin(cam3.el), tg.z + dist * Math.cos(cam3.el) * Math.cos(cam3.az)); V.camera.lookAt(tg);
-    V.sc.fog.near = dist * 1.4; V.sc.fog.far = dist * 6;
+    V.sc.fog.near = dist * 1.4; V.sc.fog.far = dist * 6; V.sky.position.copy(V.camera.position);
+    var wu = V.sea.material.uniforms; wu.uTime.value = nowTs / 1000; wu.uCam.value.copy(V.camera.position); wu.uNear.value = dist * 1.4; wu.uFar.value = dist * 6;
     function lab(sp, pos, lift) { sp.position.set(pos.x, pos.y + lift + wpp * 22, pos.z); sp.scale.set(wpp * 88, wpp * 22, 1); }
     lab(V.lOwn, P(o.x, o.y, 0), 0); lab(V.lN, SP(o.x, o.y + span * 0.36), 0);
     var hasSol = M.marks.length > 0 || !!M.sol.fix; V.ghost.visible = V.lSol.visible = hasSol;
@@ -660,11 +702,12 @@ if (typeof module !== 'undefined') module.exports = Sim;
     var T = THREE, r;
     try { r = new T.WebGLRenderer({ canvas: $('pscene'), antialias: true }); } catch (e) { return; }
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    var sc = new T.Scene(); sc.background = new T.Color(0xc7d3db); sc.fog = new T.Fog(0xc7d3db, 25, 150);
+    var sc = new T.Scene(); sc.background = new T.Color(0xc9d7df); sc.fog = new T.Fog(0xc9d7df, 25, 150);
+    var sky = skyDome(0xc9d7df, 0x5f93bd); sky.scale.setScalar(400); sc.add(sky);
     sc.add(new T.HemisphereLight(0xffffff, 0x60798b, 1.05));
     var dl = new T.DirectionalLight(0xffffff, 0.5); dl.position.set(-60, 90, 30); sc.add(dl);
-    var sea = new T.Mesh(new T.PlaneGeometry(6000, 6000), new T.MeshBasicMaterial({ color: 0x53748a, fog: false })); sea.rotation.x = -Math.PI / 2; sc.add(sea);
-    PS = { r: r, sc: sc, sea: sea, camera: new T.PerspectiveCamera(5.5, 1, 0.004, 500), ship: null };
+    var sea = new T.Mesh(new T.PlaneGeometry(6000, 6000), waterMat({ scale: 14, opacity: 1, steep: 0.55, fog: 0xa9bcc8, deep: 0x123f58, shallow: 0x2f7391, sky: 0xbfd0da })); sea.rotation.x = -Math.PI / 2; sc.add(sea);
+    PS = { r: r, sc: sc, sea: sea, sky: sky, camera: new T.PerspectiveCamera(5.5, 1, 0.004, 500), ship: null };
   }
   function resetPeri() {
     scope.mast = 0; scope.wid = 0; scope.cls = ''; scope.side = 0; scope.tw = 0; scope.b = 0; $('inMast').value = 0; $('inWid').value = 0;
@@ -689,9 +732,12 @@ if (typeof module !== 'undefined') module.exports = Sim;
     var o = M.own, up = scopeUp(), fov = 33 / scope.mag;
     if (PS) {
       if (PS.sz !== sz) { PS.r.setSize(sz, sz, false); PS.sz = sz; }
-      PS.sc.background.set(up ? 0xc7d3db : 0x0d1a22); PS.sea.visible = PS.ship.visible = up;
+      PS.sc.background.set(up ? 0xc9d7df : 0x0d1a22); PS.sea.visible = PS.ship.visible = PS.sky.visible = up;
       var cam = PS.camera; cam.fov = fov; cam.updateProjectionMatrix();
-      cam.position.set(o.x * U, 0.01, -o.y * U); cam.lookAt(o.x * U + Math.sin(scope.b * D2R), 0.01, -o.y * U - Math.cos(scope.b * D2R));
+      var tw = nowTs / 1000, ey = 0.01 + Math.sin(tw * 0.9) * 0.0022 + Math.sin(tw * 1.7) * 0.0012; // 너울에 따라 눈높이가 조금 오르내린다
+      cam.position.set(o.x * U, ey, -o.y * U); cam.lookAt(o.x * U + Math.sin(scope.b * D2R), ey, -o.y * U - Math.cos(scope.b * D2R)); cam.rotateZ(Math.sin(tw * 0.6) * 0.006);
+      PS.sky.position.copy(cam.position);
+      var pu = PS.sea.material.uniforms; pu.uTime.value = tw; pu.uCam.value.copy(cam.position); pu.uNear.value = 30; pu.uFar.value = 190;
       PS.sea.position.set(o.x * U, 0, -o.y * U);
       PS.ship.position.copy(P(M.tgt.x, M.tgt.y, 0)); PS.ship.rotation.y = -M.tgt.crs * D2R;
       var age = M.fx ? Math.max(0, (nowTs - M.fx.t) / 1000) : 0;
@@ -824,7 +870,22 @@ if (typeof module !== 'undefined') module.exports = Sim;
   });
   $('zin').addEventListener('click', function () { span = Math.max(4000, span / 1.5); refresh(); });
   $('zout').addEventListener('click', function () { span = Math.min(54000, span * 1.5); refresh(); });
-  function refresh() { drawPlot(); drawDots(); render3d(); hud(); renderPeri(); }
+  var prevS = null, interpF = 0;
+  function snap() { var o = M.own, g = M.tgt; return { ox: o.x, oy: o.y, oc: o.crs, od: o.depth, gx: g.x, gy: g.y, gc: g.crs, tp: M.torps.map(function (p) { return [p.x, p.y]; }) }; }
+  function put(a) { var o = M.own, g = M.tgt; o.x = a.ox; o.y = a.oy; o.crs = a.oc; o.depth = a.od; g.x = a.gx; g.y = a.gy; g.crs = a.gc; a.tp.forEach(function (q, i) { if (M.torps[i]) { M.torps[i].x = q[0]; M.torps[i].y = q[1]; } }); }
+  // 모의 계산은 1초 단위로 뛴다. 그리는 동안만 직전 상태와 현재 상태 사이를 이어 붙여 움직임을 매끄럽게 한다.
+  function refresh() {
+    var cur = null, f = Math.max(0, Math.min(1, acc)), a = prevS;
+    if (a && M.status === 'run') {
+      cur = snap(); interpF = f;
+      put({ ox: a.ox + (cur.ox - a.ox) * f, oy: a.oy + (cur.oy - a.oy) * f, oc: S.norm(a.oc + S.diff(cur.oc, a.oc) * f), od: a.od + (cur.od - a.od) * f,
+        gx: a.gx + (cur.gx - a.gx) * f, gy: a.gy + (cur.gy - a.gy) * f, gc: S.norm(a.gc + S.diff(cur.gc, a.gc) * f),
+        tp: cur.tp.map(function (q, i) { var b = a.tp[i] || q; return [b[0] + (q[0] - b[0]) * f, b[1] + (q[1] - b[1]) * f]; }) });
+    }
+    drawPlot(); drawDots(); render3d(); renderPeri();
+    if (cur) put(cur);
+    hud();
+  }
 
   /* ---- 시계 ---- */
   function setSpeed(s) { speed = s; if (s) lastSpeed = s; ['0', '1', '4', '12'].forEach(function (k) { $('sp' + k).setAttribute('aria-pressed', String(+k === s)); }); }
@@ -832,7 +893,7 @@ if (typeof module !== 'undefined') module.exports = Sim;
   var lastTs = 0, acc = 0;
   function frame(ts) {
     var dt = Math.min(0.1, (ts - lastTs) / 1000 || 0); lastTs = ts;
-    if (speed && M.status === 'run') { acc += dt * 5 * speed; while (acc >= 1 && M.status === 'run') { S.step(M); acc -= 1; } }
+    if (speed && M.status === 'run') { acc += dt * 5 * speed; while (acc >= 1 && M.status === 'run') { prevS = snap(); S.step(M); acc -= 1; } }
     nowTs = ts;
     if (M.status !== 'run' && !shown) {
       shown = true; setSpeed(0);
@@ -849,7 +910,7 @@ if (typeof module !== 'undefined') module.exports = Sim;
   function start(n) {
     G.cur = n; save();
     M = S.newMission(n, Math.floor(Math.random() * 1e6) + 1); shown = false; acc = 0; span = 16000;
-    reset3d(); resetPeri(); $('cheat').checked = false; $('resbtn').classList.remove('show'); syncInputs(); setSpeed(0);
+    prevS = null; reset3d(); resetPeri(); $('cheat').checked = false; $('resbtn').classList.remove('show'); syncInputs(); setSpeed(0);
     $('sub').textContent = '표적기동분석 훈련 · 임무 ' + n + ' ' + M.sc.name;
     var sel = '', i, top = Math.max(G.max, 1);
     for (i = 1; i <= Math.min(top, 6); i++) sel += '<button data-act="go" data-n="' + i + '" aria-current="' + (i === n) + '">' + i + '. ' + (S.SC[i - 1] ? S.SC[i - 1].name : '자유 초계') + (G.best[i] ? ' · ' + G.best[i] : '') + '</button>';
