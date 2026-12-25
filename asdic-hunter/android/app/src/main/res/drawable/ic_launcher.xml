@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 소나 화면: 어두운 바탕, 녹색 동심원과 스윕선, 접촉점 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0B1A17" android:pathData="M0,0h108v108h-108z"/>
+    <path android:strokeColor="#2E8B57" android:strokeWidth="3" android:fillColor="#00000000"
+        android:pathData="M54,14a40,40 0,1 1,0 80a40,40 0,1 1,0 -80z"/>
+    <path android:strokeColor="#1F5E43" android:strokeWidth="2" android:fillColor="#00000000"
+        android:pathData="M54,31a23,23 0,1 1,0 46a23,23 0,1 1,0 -46z"/>
+    <path android:fillColor="#3FD18A" android:fillAlpha="0.35"
+        android:pathData="M54,54L54,14A40,40 0,0 1,88.6 34Z"/>
+    <path android:strokeColor="#6CF0A8" android:strokeWidth="3" android:pathData="M54,54L88.6,34"/>
+    <path android:fillColor="#E8C26A" android:pathData="M73,44a4,4 0,1 1,0 8a4,4 0,1 1,0 -8z"/>
+</vector>

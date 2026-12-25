@@ -1,0 +1,100 @@
+name: Build ASDIC HUNTER APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'asdic-hunter/**'
+      - '.github/workflows/asdic-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asdic-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: asdic-hunter/android
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # ubuntu 러너에는 Android SDK 가 이미 있다.
+      - name: Install Android platform
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKM" || { echo "sdkmanager not found at $SDKM"; exit 1; }
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      # 같은 폴더의 최신 게임 파일을 APK 에 넣는다
+      - name: Bundle game
+        run: |
+          # 앱은 게임 파일 맨 위 BUILD 주석의 판 번호로 업데이트를 판단한다. 앱 판 번호와 다르면 멈춘다.
+          VN=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          GAME=$(head -n 5 ../index.html | grep -oP 'BUILD:\s*ASDIC HUNTER v\K[0-9.]+' | sed -n 1p)
+          test "$VN" = "$GAME" || { echo "판 번호가 다릅니다: 앱 $VN, 게임 $GAME"; exit 1; }
+          cp ../index.html app/src/main/assets/index.html
+
+      - name: Build APK
+        run: gradle --no-daemon assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASDIC_HUNTER_APK
+          path: asdic-hunter/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      # 폰에서 바로 받을 수 있게 릴리스에 붙인다. TRAMP LINE 릴리스를 가리지 않도록 latest 로 표시하지 않는다.
+      - name: Release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VN=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          TAG="asdic-apk-v${VN}"
+          cp app/build/outputs/apk/debug/app-debug.apk "ASDIC_HUNTER_${VN}.apk"
+          gh release delete "$TAG" -y --cleanup-tag || true
+          gh release create "$TAG" "ASDIC_HUNTER_${VN}.apk" --target "$GITHUB_SHA" --title "ASDIC HUNTER 앱 ${VN}" --notes "ASDIC HUNTER 안드로이드 앱 ${VN} (WebView). 폰에서 APK 를 받아 설치하세요." --latest=false
+
+      # 위의 릴리스가 성공했을 때만 여기까지 온다. 어느 브랜치에서든 목록만 만들고 지우지 않는다.
+      - name: List old APK releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VN=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          # 새 릴리스에 APK 가 실제로 붙어 있는지 확인한다
+          gh release view "asdic-apk-v${VN}" --json assets --jq '.assets[].name' | grep -Fx "ASDIC_HUNTER_${VN}.apk"
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags.txt"
+          bash "$GITHUB_WORKSPACE/.github/scripts/asdic-old-releases.sh" "$VN" < "$RUNNER_TEMP/tags.txt" > "$RUNNER_TEMP/old-tags.txt"
+          echo "정리 대상 (실제 삭제는 main 에서만):"
+          cat "$RUNNER_TEMP/old-tags.txt"
+
+      # 삭제는 되돌릴 수 없으므로 main 에서만 한다. TRAMP LINE 릴리스는 목록에 들어가지 않는다.
+      - name: Delete old APK releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r TAG; do
+            echo "delete $TAG"
+            gh release delete "$TAG" -y --cleanup-tag < /dev/null
+          done < "$RUNNER_TEMP/old-tags.txt"
