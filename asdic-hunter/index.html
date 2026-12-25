@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: ASDIC HUNTER v31.48 「SELF UPDATE」 — 안드로이드 앱이 새 판을 스스로 받음 // 이전: v31.47 「QUIET SEARCH」 — 수색 중 '반향 없음' 보고 1분 1회 // 이전: v31.46 「BIG TRR × CREW VOICES」 — 표적 탭 TRR 카운트다운 · 승조원 대사 변주 · 자동 핑 빈손 보고 줄임 // 이전: v31.45 「TIDY START」 — 시작 화면 정리(배우기 2열 타일·초계 카드 압축·만들기 버튼 통일) // 이전: v31.44 「BEARING CUTS」 — 방위 컷 연습 추가 · 시작 옵션 "방위 측정: 수동 컷"(반향은 다이얼 방위, 컷으로 가운데) // 이전: v31.43 「INTERCEPT CLASS」 — 임검침로 교실(방위끌림·계산법·연습) 추가 · 표적 탭 임검침로를 실제 충돌침로로 계산 // 이전: v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
+<!-- BUILD: ASDIC HUNTER v32.2 「CLEAR BRIDGE」 — v32.0·v32.1 개선을 v31.48 위에 합침 // v32.1: 작도판 항적을 실제 움직임 곡선으로 // v32.0: TRR 새 기록지·탭 분리 · 화면 정리(두 줄 손잡이·탭 7·PC 두 화면) // 이전: v31.48 「SELF UPDATE」 — 안드로이드 앱이 새 판을 스스로 받음 // 이전: v31.47 「QUIET SEARCH」 — 수색 중 '반향 없음' 보고 1분 1회 // 이전: v31.46 「BIG TRR × CREW VOICES」 — 표적 탭 TRR 카운트다운 · 승조원 대사 변주 · 자동 핑 빈손 보고 줄임 // 이전: v31.45 「TIDY START」 — 시작 화면 정리(배우기 2열 타일·초계 카드 압축·만들기 버튼 통일) // 이전: v31.44 「BEARING CUTS」 — 방위 컷 연습 추가 · 시작 옵션 "방위 측정: 수동 컷"(반향은 다이얼 방위, 컷으로 가운데) // 이전: v31.43 「INTERCEPT CLASS」 — 임검침로 교실(방위끌림·계산법·연습) 추가 · 표적 탭 임검침로를 실제 충돌침로로 계산 // 이전: v31.42 「FAIR SCORE × OWN-MOTION TRR」 — TRR 자함운동 보정(반향 60초·8개, 표적 시선속도 능형 추정, 잠긴 FIRE 시각 매 틱 재계산, 40초 묵은 잠금 해제, 격침 표적 잠금 해제) · 무공격 만점 채점 수정 · 실제 투하 수 기준 자원 점수 · 빠른 조작 줄(PING·투하·전방 발사 상시) · 거리 단위 통일(전술 축척·거리환·단면 눈금·패턴 폭·반향 보고) · 좁은 화면 탭 8개 한 줄 · 최소 글자 크기 상향 · 작도판 추정 라벨 겹침 해소 // 이전: v31.41 「TRR TIME × SPACE TERMINAL FIRE」 — v31.40 TRR 기울기 사격시기 + v31.39 마지막 접촉점 공간범위를 직렬 결합 · TRR이 언제 던질지 결정하고 마지막 표적위치/오차권이 현재 폭뢰 패턴 안에 남아 있는지 확인한 뒤 종말 투하 커밋 · 숨은 U-보트 좌표/TMA 미래점 미사용 -->
 
 <html lang="ko">
 <head>
@@ -1403,7 +1403,7 @@
       </div>
     </div>
 
-    <div id="tab-weapons" class="tab-panel" data-tab="WEAPONS">
+    <div id="tab-trr" class="tab-panel" data-tab="TRR">
       <div class="wsection">
         <h3><span data-i18n="trr.panelTitle">TRR (전술 거리 기록계)</span> <span class="helpbtn" data-help="trr">?</span></h3>
         <div id="trrWrap">
@@ -1420,6 +1420,9 @@
         <div data-i18n="trr.waitEcho" id="trrStatus" class="dim">반향 대기 중 — 능동 핑을 계속 발신하세요</div>
       </div>
 
+      </div>
+
+    <div id="tab-weapons" class="tab-panel" data-tab="WEAPONS">
       <div class="wsection">
         <h3><span data-i18n="weapon.dcTitle">폭뢰 (DEPTH CHARGE)</span> <span class="helpbtn" data-help="depthcharge">?</span></h3>
         <div class="depthbtns">
@@ -1527,6 +1530,7 @@
     <button data-i18n="tab.DRT" class="tabbtn" data-tab="DRT">작도</button>
     <button data-i18n="tab.SONAR" class="tabbtn" data-tab="SONAR">음탐</button>
     <button data-i18n="tab.TARGET" class="tabbtn" data-tab="TARGET">표적</button>
+    <button class="tabbtn" data-tab="TRR">TRR</button>
     <button data-i18n="tab.PROFILE" class="tabbtn" data-tab="PROFILE">단면</button>
     <button data-i18n="tab.HELM" class="tabbtn" data-tab="HELM">조타</button>
     <button data-i18n="tab.WEAPONS" class="tabbtn" data-tab="WEAPONS">무장</button>
@@ -2640,9 +2644,9 @@ window.ASDIC_CAPABILITIES = (function () {
       "help.targetsignal.body.02": "<h4>임검침로</h4>표적을 가로막으려면 잡아야 할 침로(충돌코스)입니다. 이 침로로 달리면 표적 앞을 막아 폭뢰 공격 기회를 만듭니다.",
       "help.targetsignal.principle": "<div class=\"princ\">원리: 연속된 반향을 모아 표적의 이동을 추정합니다(TMA, 표적운동분석).</div>",
       "help.targetsignal.title": "표적신호 (Target Signal)",
-      "help.trr.body.01": "<h4>게임 표현</h4>TRR은 새 능동 반향마다 거리-시간 기록점을 남깁니다. 폭뢰 자동임무가 켜져 있으면 승조원이 PLOTTER BAR를 기록선에 맞춥니다. 자동임무를 끄면 함장이 직접 투명판을 드래그해 기록선과 평행하게 맞추며, 맞춘 기울기가 수동 사격해가 됩니다.",
+      "help.trr.body.01": "<h4>기록지</h4>종이는 아래로 흐르고 거리는 가로입니다. 새 반향은 맨 위에 찍히며, <b>자국의 왼쪽 끝</b>이 잰 거리입니다. 다가갈수록 자국 줄이 왼쪽으로 눕습니다.",
       "help.trr.body.02": "<h4>스코프 확대</h4>화면이 좁으면 스코프 아래의 <b>▼ 스코프 확대</b>를 누르세요. 판독·조준·조작 블록이 접히고 원반이 약 3배 넓어지며, <b>방위 숫자가 원반 바깥</b>으로 나와 겹치지 않습니다. 확대 상태에서도 PING과 ±5° 조준은 하단 최소 조작바로 계속 쓸 수 있고, 설정은 기기에 저장됩니다.",
-      "help.trr.body.03": "<h4>사용법</h4>수동 폭뢰반에서는 기록선 위의 <b>PLOTTER BAR</b>를 손가락으로 돌려 반향 trace와 평행하게 맞추세요. 정렬되면 게임 속 무기 제원에 맞춘 <b>DC FIRE / HH FIRE 선</b>이 기록지에 나타납니다. 선에 도달해 FIRE가 뜨는 순간 해당 무기를 사용합니다. 자동 폭뢰반은 같은 작업을 승조원이 대신합니다.",
+      "help.trr.body.03": "<h4>사용법</h4>폭뢰 자동임무를 끄고 투명판을 <b>옆으로 끌어</b> 선을 자국 줄과 나란히 맞추세요. 맞으면 접근율과 투하 시각이 나오고, <b>자국이 붉은 발사선에 닿는 순간</b>이 폭뢰, 갈색 선이 헤지호그입니다. 반향이 끊겨도 이미 찍힌 자국은 발사선으로 계속 다가갑니다. 자동 폭뢰반은 같은 일을 승조원이 합니다.",
       "help.trr.body.04": "<h4>종말 접근</h4>정식 TRR LOCK이 이미 있으면 그 해법은 근접 사각 안에서도 카운트다운을 계속합니다. 정식 LOCK이 늦은 경우에는 마지막 신뢰 가능한 TRR 기울기가 <b>언제 던질지</b>를 정하고, 마지막 유효 접촉점과 접촉상실 뒤의 오차권이 현재 폭뢰 패턴 범위 안에 남아 있는지를 <b>공간 확인</b>으로 함께 봅니다. 두 조건이 모두 맞을 때만 종말 해법을 커밋합니다. 숨은 잠수함 실제 좌표나 TMA 미래점은 사용하지 않습니다. 재공격에는 다시 실제 반향을 얻어 새 해법을 만들어야 합니다.",
       "help.trr.principle": "<div class=\"princ\">역사적 운용: 제2차 세계대전 미 해군의 sonar range recorder는 반복 반향의 거리를 시간에 따라 연속 기록해 시간-거리 곡선과 거리변화율을 보여주고, 공격속력·폭뢰 침하시간·소나 헤드와 함미 투하대 사이 거리·투하 지연(dead time) 보정을 반영해 투하 시점을 지시했습니다.</div>",
       "help.trr.title": "TRR (소나 거리 기록계)",
@@ -2886,10 +2890,10 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T00.step.auto_stations_scope.objective": "자동임무의 범위를 안다",
       "learning.lesson.T00.step.auto_stations_scope.why": "네 부서는 각각 독립입니다. 배우고 싶은 부서만 꺼서 직접 조작할 수 있습니다.",
       "learning.lesson.T00.step.engine_orders.historyNote": "자함이 빨리 달릴수록 자기 소음과 물 흐름 때문에 음탐 조건이 나빠지는 것은 실제 대잠전의 기본 제약이었습니다.",
-      "learning.lesson.T00.step.engine_orders.instruction": "화면 아래 STOP·SLOW·STD·FULL·FLANK 줄을 확인하세요.",
+      "learning.lesson.T00.step.engine_orders.instruction": "화면 아래 속력 칸을 누르면 나오는 STOP·SLOW·STD·FULL·FLANK 줄을 확인하세요.",
       "learning.lesson.T00.step.engine_orders.objective": "기관 명령을 안다",
       "learning.lesson.T00.step.engine_orders.why": "속력은 접근 시간뿐 아니라 자함 소음에도 영향을 줍니다. 게임에서도 빠를수록 음탐 조건이 나빠집니다.",
-      "learning.lesson.T00.step.help_vs_academy.instruction": "각 화면의 ? 버튼을 확인하세요.",
+      "learning.lesson.T00.step.help_vs_academy.instruction": "맨 위 ? 버튼을 확인하세요. 지금 보는 화면의 설명이 열립니다.",
       "learning.lesson.T00.step.help_vs_academy.objective": "도움말과 학습관의 차이를 안다",
       "learning.lesson.T00.step.help_vs_academy.why": "? 버튼은 지금 보고 있는 화면의 설명이고, 학습관은 순서대로 배우는 과정입니다.",
       "learning.lesson.T00.step.read_patrol_status.commonMistake": "HDG는 자함의 침로이며 표적의 침로가 아닙니다.",
@@ -2898,7 +2902,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T00.step.read_patrol_status.why": "모든 판단의 출발점은 지금 우리 배가 어디를 향해 얼마나 빨리 가고 있는가입니다.",
       "learning.lesson.T00.step.swipe_tab_bar.hint1": "메뉴 줄에 손가락을 대고 좌우로 밀어 보세요.",
       "learning.lesson.T00.step.swipe_tab_bar.hint2": "탭을 눌러 이동해도 됩니다. 여섯 개 이상 확인하면 다음으로 넘어갑니다.",
-      "learning.lesson.T00.step.swipe_tab_bar.instruction": "하단 메뉴를 좌우로 밀어 8개 탭(전술·작도·음탐·표적·단면·조타·무장·승조원)을 모두 확인하세요.",
+      "learning.lesson.T00.step.swipe_tab_bar.instruction": "하단 메뉴의 전술·작도·음탐·표적·TRR·무장과, 「더보기」 안의 단면·조타·승조원을 확인하세요.",
       "learning.lesson.T00.step.swipe_tab_bar.objective": "하단 메뉴를 좌우로 밀어 전체 탭을 확인한다",
       "learning.lesson.T00.step.swipe_tab_bar.why": "좁은 화면에서는 메뉴가 한 줄에 들어가지 않습니다. 양끝의 ‹ › 표시는 그쪽에 아직 안 보이는 탭이 있다는 뜻입니다.",
       "learning.lesson.T00.step.time_compression.historyNote": "실제 초계는 며칠씩 이어졌고 접촉은 드물었습니다. 시간압축은 그 대기 시간을 줄이기 위한 게임 장치입니다.",
@@ -2907,7 +2911,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T00.step.time_compression.why": "수색처럼 기다리는 구간은 빠르게, 공격과 회피는 x1로 보는 것이 안전합니다.",
       "learning.lesson.T00.title": "화면과 하단 메뉴",
       "learning.lesson.T01.objective": "전술 화면에서 선단·접촉·화면 밖 대상을 구분하고 웨이포인트를 지정할 수 있다.",
-      "learning.lesson.T01.step.change_scale.instruction": "축척 버튼으로 2km와 8km를 번갈아 눌러 보세요.",
+      "learning.lesson.T01.step.change_scale.instruction": "축척을 2km와 8km로 번갈아 바꿔 보세요. 평소에는 전술판의 ＋ － 단추로 바꿉니다.",
       "learning.lesson.T01.step.change_scale.objective": "축척을 바꿔 본다",
       "learning.lesson.T01.step.change_scale.why": "가까운 교전은 좁은 축척, 선단 전체 배치는 넓은 축척이 읽기 좋습니다.",
       "learning.lesson.T01.step.convoy_vs_ownship.instruction": "중앙의 자함과 주변 상선 표시를 확인하세요.",
@@ -3121,7 +3125,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T10.stage.note": "접촉과 소나 자동을 켜 TRR 해법이 만들어지는 과정을 볼 수 있게 했습니다",
       /* learning.lesson */
       "learning.lesson.T10.step.find_trr_display.historyNote": "반복 반향의 거리를 시간에 따라 기록해 투하 시점을 지시하는 장비 개념이 실제로 있었습니다. 이 게임의 표시는 그 개념을 크게 단순화한 것입니다.",
-      "learning.lesson.T10.step.find_trr_display.instruction": "무장 탭 또는 전술 화면의 TRR 표시를 확인하세요.",
+      "learning.lesson.T10.step.find_trr_display.instruction": "TRR 탭의 기록지를 확인하세요.",
       "learning.lesson.T10.step.find_trr_display.objective": "TRR 표시를 찾는다",
       "learning.lesson.T10.step.find_trr_display.why": "반복 반향의 거리 변화를 시간에 따라 늘어놓은 것입니다.",
       "learning.lesson.T10.step.meaning_of_fire.commonMistake": "FIRE만 믿고 심도 설정을 확인하지 않는 것.",
@@ -4032,7 +4036,7 @@ window.ASDIC_CAPABILITIES = (function () {
       /* tutorial */
       "tutorial.drt.declutter.body": "상단 다이얼로 <b>축척·시간범위·접촉 필터·카메라</b>를 바꿉니다. 화면이 복잡하면 시간범위를 줄이거나 접촉을 하나만 고르세요. 설명이 다시 필요하면 우측 상단 <b>?</b>를 누르면 됩니다.",
       "tutorial.drt.declutter.title": "화면 정리와 도움말",
-      "tutorial.drt.ownTrack.body": "초록 삼각형과 점은 <b>자함이 지나간 자리</b>입니다. 30초마다 기록되고, 1분마다 당시 침로를 나타내는 함형 기호와 시각이 붙습니다. 먼저 이것으로 우리가 어느 방향에서 접근했는지 읽습니다.",
+      "tutorial.drt.ownTrack.body": "초록 선은 <b>자함이 실제로 지나간 자리</b>입니다. 선회한 곳은 굽어 보입니다. 1분마다 당시 침로를 나타내는 함형 기호와 시각이 붙습니다. 푸른 선은 상선입니다. 먼저 이것으로 우리가 어느 방향에서 접근했는지 읽습니다.",
       "tutorial.drt.ownTrack.title": "자함 항적과 시간표식",
       "tutorial.drt.pencilToggle.body": "우측 상단 <b>연필 버튼</b>으로 추세 레이어를 끄고 켭니다. OFF에서는 원시점의 산포를 그대로 보고, ON에서는 정리된 이동경향을 봅니다. 두 화면을 번갈아 비교하는 것이 가장 정확한 판독법입니다.",
       "tutorial.drt.pencilToggle.title": "연필 토글",
@@ -4549,9 +4553,9 @@ window.ASDIC_CAPABILITIES = (function () {
       "help.targetsignal.body.02": "<h4>Intercept course</h4>The course you must take to cut the target off (the collision course). Run it and you put yourself across the target’s bow, creating the chance for a depth charge attack.",
       "help.targetsignal.principle": "<div class=\"princ\">Principle: successive echoes are gathered to estimate the target’s motion (TMA, target motion analysis).</div>",
       "help.targetsignal.title": "Target Signal",
-      "help.trr.body.01": "<h4>How the game models it</h4>Each new active-sonar echo adds one point to the time-range trace. With automatic weapons on, the crew aligns the PLOTTER BAR to that trace. With automatic weapons off, the captain drags the transparent bar by hand; the slope actually selected by the player becomes the manual firing solution.",
+      "help.trr.body.01": "<h4>The paper</h4>The paper runs downward and range is horizontal. Each new echo is marked at the top; the <b>left edge of the mark</b> is the measured range. As you close, the row of marks leans to the left.",
       "help.trr.body.02": "<h4>Expanding the scope</h4>On a narrow screen, press <b>▼ Expand scope</b> below the scope. The readout, aiming and control blocks fold away, the disc grows about three times larger, and the <b>bearing figures move outside the disc</b> so they no longer overlap. Even expanded, PING and ±5° training remain available on the minimal control bar at the bottom, and the setting is saved on the device.",
-      "help.trr.body.03": "<h4>How to use</h4>With automatic weapons off, rotate the <b>PLOTTER BAR</b> until it is parallel to the echo trace. Once aligned, the recorder shows separate <b>DC FIRE / HH FIRE lines</b> calibrated to the weapon parameters used by the game. Fire the corresponding weapon when the trace reaches its line. With automatic weapons on, the crew performs the same alignment automatically.",
+      "help.trr.body.03": "<h4>How to use</h4>With the depth-charge station off auto, <b>drag the plate sideways</b> until its lines run parallel to the marks. Once aligned you get the closing rate and the time to drop: <b>when the marks touch the red firing line</b>, drop depth charges; the brown line is Hedgehog. Even after contact is lost, the marks keep moving toward the line. On auto the crew does the same work.",
       "help.trr.body.04": "<h4>Terminal run</h4>Loss of echo in the close-range blind zone does not erase the recorder trace. A formal LOCK is preserved. If a formal LOCK is late, the last reliable TRR slope decides <b>when to drop</b>, while the last valid contact point plus its post-loss uncertainty is checked against the current in-game depth-charge pattern as a <b>spatial plausibility gate</b>. Both must agree before the terminal solution is committed. Hidden submarine truth and TMA future positions are not used. A new attack requires actual reacquisition and a new trace.",
       "help.trr.principle": "<div class=\"princ\">Historical practice: the Second World War US Navy sonar range recorder wrote the range of repeated echoes continuously against time, giving a time-range curve and the rate of range change, and indicated the moment of release with corrections for attack speed, depth charge sinking time, the distance between the sonar head and the stern racks, and the release delay (dead time).</div>",
       "help.trr.title": "TRR (Sonar Range Recorder)",
@@ -4795,10 +4799,10 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T00.step.auto_stations_scope.objective": "Know what Auto Stations covers",
       "learning.lesson.T00.step.auto_stations_scope.why": "The four stations are independent. Switch off only the station you want to learn and work it yourself.",
       "learning.lesson.T00.step.engine_orders.historyNote": "The faster own ship ran, the worse sonar conditions became from self-noise and water flow — a basic constraint of real anti-submarine warfare.",
-      "learning.lesson.T00.step.engine_orders.instruction": "Check the STOP · SLOW · STD · FULL · FLANK row at the bottom of the screen.",
+      "learning.lesson.T00.step.engine_orders.instruction": "Tap the speed button at the bottom and check the STOP / SLOW / STD / FULL / FLANK row.",
       "learning.lesson.T00.step.engine_orders.objective": "Know the engine orders",
       "learning.lesson.T00.step.engine_orders.why": "Speed affects not only closing time but own-ship noise. In this game too, the faster you run, the worse the sonar conditions.",
-      "learning.lesson.T00.step.help_vs_academy.instruction": "Check the ? button on each screen.",
+      "learning.lesson.T00.step.help_vs_academy.instruction": "Check the ? button at the top. It opens help for the screen you are on.",
       "learning.lesson.T00.step.help_vs_academy.objective": "Know the difference between Help and the Academy",
       "learning.lesson.T00.step.help_vs_academy.why": "The ? button explains the screen you are looking at now; the Academy is a course you work through in order.",
       "learning.lesson.T00.step.read_patrol_status.commonMistake": "HDG is own ship's course, not the target's course.",
@@ -4807,7 +4811,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T00.step.read_patrol_status.why": "Every decision starts from where own ship is heading and how fast she is going.",
       "learning.lesson.T00.step.swipe_tab_bar.hint1": "Put a finger on the tab bar and slide it left or right.",
       "learning.lesson.T00.step.swipe_tab_bar.hint2": "You may also tap the tabs to move between them. Check six or more and the step completes.",
-      "learning.lesson.T00.step.swipe_tab_bar.instruction": "Swipe the tab bar left and right and check all eight tabs (TACTICAL · PLOT · SONAR · TARGET · PROFILE · HELM · WEAPONS · CREW).",
+      "learning.lesson.T00.step.swipe_tab_bar.instruction": "Check the bottom menu — tactical, plot, sonar, target, TRR, weapons — and profile, helm and crew under MORE.",
       "learning.lesson.T00.step.swipe_tab_bar.objective": "Swipe the tab bar and check every tab",
       "learning.lesson.T00.step.swipe_tab_bar.why": "On a narrow screen the menu does not fit in one row. The ‹ › marks at each end mean there are still tabs out of sight on that side.",
       "learning.lesson.T00.step.time_compression.historyNote": "Real patrols ran on for days and contacts were rare. Time compression is a game device to cut that waiting.",
@@ -4816,7 +4820,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T00.step.time_compression.why": "Run the waiting stretches, such as a search, fast; watch attacks and evasion at x1 to stay safe.",
       "learning.lesson.T00.title": "Screen and Tab Bar",
       "learning.lesson.T01.objective": "Tell the convoy, contacts and off-screen objects apart on the tactical display, and set a waypoint.",
-      "learning.lesson.T01.step.change_scale.instruction": "Use the scale button to switch between 2km and 8km.",
+      "learning.lesson.T01.step.change_scale.instruction": "Switch the scale between 2 km and 8 km. Outside lessons, use the ＋ － buttons on the tactical plot.",
       "learning.lesson.T01.step.change_scale.objective": "Change the scale",
       "learning.lesson.T01.step.change_scale.why": "A close engagement reads better on the tight scale; the whole convoy layout reads better on the wide scale.",
       "learning.lesson.T01.step.convoy_vs_ownship.instruction": "Check own ship at the centre and the merchant ships around her.",
@@ -5030,7 +5034,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T10.stage.note": "Contact and auto sonar are on so you can watch the TRR solution being built",
       /* learning.lesson */
       "learning.lesson.T10.step.find_trr_display.historyNote": "The concept of equipment that recorded the range of repeated echoes against time to indicate the moment of release did exist. The display in this game is a heavily simplified version of that concept.",
-      "learning.lesson.T10.step.find_trr_display.instruction": "Check the TRR display on the WEAPONS tab or on the tactical display.",
+      "learning.lesson.T10.step.find_trr_display.instruction": "Check the recorder paper on the TRR tab.",
       "learning.lesson.T10.step.find_trr_display.objective": "Find the TRR display",
       "learning.lesson.T10.step.find_trr_display.why": "It lays out the change in range from repeated echoes against time.",
       "learning.lesson.T10.step.meaning_of_fire.commonMistake": "Trusting FIRE alone and not checking the fuze depth setting.",
@@ -5941,7 +5945,7 @@ window.ASDIC_CAPABILITIES = (function () {
       /* tutorial */
       "tutorial.drt.declutter.body": "The dials along the top change the <b>scale, time span, contact filter and camera</b>. If the display gets crowded, shorten the time span or select a single contact. Press <b>?</b> at the top right whenever you need this explanation again.",
       "tutorial.drt.declutter.title": "Decluttering and help",
-      "tutorial.drt.ownTrack.body": "The green triangle and dots are <b>where own ship has been</b>. A point is logged every 30 seconds, and every minute a ship symbol showing the course at that moment is added with the time. Read this first to see which direction you approached from.",
+      "tutorial.drt.ownTrack.body": "The green line is <b>where own ship has actually been</b>; turns show as curves. Every minute a ship symbol marks the course at that moment, with the time. The blue lines are merchants. Read first which direction we approached from.",
       "tutorial.drt.ownTrack.title": "Own ship track and time marks",
       "tutorial.drt.pencilToggle.body": "The <b>pencil button</b> at the top right turns the trend layer off and on. With it OFF you see the raw scatter as it is; with it ON you see the tidied movement trend. Comparing the two views alternately is the most accurate way to read the plot.",
       "tutorial.drt.pencilToggle.title": "Pencil toggle",
@@ -6458,9 +6462,9 @@ window.ASDIC_CAPABILITIES = (function () {
       "help.targetsignal.body.02": "<h4>会敵針路</h4>目標を遮るためにとるべき針路（衝突コース）です。この針路を走れば目標の前方をふさぎ、爆雷攻撃の機会を作れます。",
       "help.targetsignal.principle": "<div class=\"princ\">原理: 連続した反響を集めて目標の運動を推定します（TMA、目標運動解析）。</div>",
       "help.targetsignal.title": "目標信号 (Target Signal)",
-      "help.trr.body.01": "<h4>ゲーム上の表現</h4>新しい能動ソナー反響ごとに時間-距離記録へ1点が追加されます。兵装自動任務がONなら乗員がPLOTTER BARを記録線へ合わせます。OFFなら艦長が透明板をドラッグして記録線と平行に合わせ、プレイヤーが選んだ傾きそのものが手動射撃解になります。",
+      "help.trr.body.01": "<h4>記録紙</h4>紙は下へ流れ、距離は横軸です。新しい反響は最上部に記録され、<b>印の左端</b>が測った距離です。近づくほど印の列は左へ傾きます。",
       "help.trr.body.02": "<h4>スコープ拡大</h4>画面が狭いときはスコープ下の<b>▼ スコープ拡大</b>を押してください。判読・照準・操作ブロックが畳まれて円盤が約3倍に広がり、<b>方位の数字が円盤の外</b>に出て重なりません。拡大中でもPINGと±5°の照準は下部の最小操作バーで使い続けられ、設定は端末に保存されます。",
-      "help.trr.body.03": "<h4>使い方</h4>兵装自動任務をOFFにした場合、記録線上の<b>PLOTTER BAR</b>を指で回し、反響traceと平行に合わせます。整列するとゲーム内の兵装諸元に合わせた<b>DC FIRE / HH FIRE線</b>が現れます。traceが線へ達してFIREが表示された瞬間に対応兵装を使用します。自動任務では乗員が同じ作業を代行します。",
+      "help.trr.body.03": "<h4>使い方</h4>爆雷の自動を切り、透明板を<b>横へ引いて</b>線を印の列と平行に合わせます。合うと接近率と投下時刻が出ます。<b>印が赤い発射線に触れた瞬間</b>が爆雷、茶色の線がヘッジホッグです。反響が途切れても記録済みの印は発射線へ近づき続けます。自動では乗員が同じ作業をします。",
       "help.trr.body.04": "<h4>終末接近</h4>正式なTRR LOCKがすでに成立していれば、その射撃解は近距離死角内でもカウントダウンを継続します。正式LOCKが遅い場合は、最後の信頼できるTRR傾向が<b>いつ投下するか</b>を決め、最後の有効接触点と接触喪失後の不確実範囲が現在の爆雷パターン範囲に残っているかを<b>空間確認</b>として同時に見ます。両方が一致した場合だけ終末射撃解を確定します。隠された潜水艦の真位置やTMA未来位置は使用しません。再攻撃には実際の再探知と新しい記録線が必要です。",
       "help.trr.principle": "<div class=\"princ\">史実の運用: 第二次世界大戦の米海軍の sonar range recorder は、繰り返される反響の距離を時間に沿って連続記録し、時間-距離曲線と距離変化率を示すとともに、攻撃速力・爆雷の沈降時間・ソナーヘッドと艦尾投下台の間の距離・投下遅延（dead time）の補正を反映して投下時機を指示しました。</div>",
       "help.trr.title": "TRR (ソナー距離記録計)",
@@ -6704,10 +6708,10 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T00.step.auto_stations_scope.objective": "自動配置の範囲を知る",
       "learning.lesson.T00.step.auto_stations_scope.why": "4つの部署はそれぞれ独立しています。学びたい部署だけを切って、自分で操作できます。",
       "learning.lesson.T00.step.engine_orders.historyNote": "自艦が速く走るほど自己騒音と水流によって聴音条件が悪化することは、実際の対潜戦の基本的な制約でした。",
-      "learning.lesson.T00.step.engine_orders.instruction": "画面下部の STOP・SLOW・STD・FULL・FLANK の列を確認してください。",
+      "learning.lesson.T00.step.engine_orders.instruction": "下部の速力ボタンを押すと出る STOP・SLOW・STD・FULL・FLANK の列を確認してください。",
       "learning.lesson.T00.step.engine_orders.objective": "機関命令を知る",
       "learning.lesson.T00.step.engine_orders.why": "速力は接近時間だけでなく、自艦の騒音にも影響します。本ゲームでも、速いほど聴音条件は悪化します。",
-      "learning.lesson.T00.step.help_vs_academy.instruction": "各画面の ? ボタンを確認してください。",
+      "learning.lesson.T00.step.help_vs_academy.instruction": "上部の ? ボタンを確認してください。今見ている画面の説明が開きます。",
       "learning.lesson.T00.step.help_vs_academy.objective": "ヘルプと学習館の違いを知る",
       "learning.lesson.T00.step.help_vs_academy.why": "? ボタンは今見ている画面の説明であり、学習館は順を追って学ぶ課程です。",
       "learning.lesson.T00.step.read_patrol_status.commonMistake": "HDGは自艦の針路であり、目標の針路ではありません。",
@@ -6716,7 +6720,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T00.step.read_patrol_status.why": "あらゆる判断の出発点は、自艦が今どこへ向かい、どれだけの速力で進んでいるかです。",
       "learning.lesson.T00.step.swipe_tab_bar.hint1": "メニューの列に指を置いて左右に滑らせてください。",
       "learning.lesson.T00.step.swipe_tab_bar.hint2": "タブを押して移動しても構いません。6つ以上確認すると次へ進みます。",
-      "learning.lesson.T00.step.swipe_tab_bar.instruction": "下部メニューを左右にスワイプして、8つのタブ(戦術・作図・聴音・目標・断面・操舵・兵装・乗員)をすべて確認してください。",
+      "learning.lesson.T00.step.swipe_tab_bar.instruction": "下部メニューの各画面と、「その他」の中の断面・操舵・乗員を確認してください。",
       "learning.lesson.T00.step.swipe_tab_bar.objective": "下部メニューをスワイプして全タブを確認する",
       "learning.lesson.T00.step.swipe_tab_bar.why": "狭い画面ではメニューが1行に収まりません。両端の ‹ › は、その方向にまだ表示されていないタブがあることを示します。",
       "learning.lesson.T00.step.time_compression.historyNote": "実際の哨戒は数日にわたって続き、接触はまれでした。時間圧縮は、その待ち時間を短縮するためのゲーム上の仕組みです。",
@@ -6725,7 +6729,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T00.step.time_compression.why": "捜索のような待ちの区間は速く進め、攻撃と回避は x1 で見るのが安全です。",
       "learning.lesson.T00.title": "画面と下部メニュー",
       "learning.lesson.T01.objective": "戦術画面で船団・接触・画面外の対象を見分け、ウェイポイントを指定できる。",
-      "learning.lesson.T01.step.change_scale.instruction": "縮尺ボタンで 2km と 8km を交互に押してみてください。",
+      "learning.lesson.T01.step.change_scale.instruction": "縮尺を 2km と 8km に切り替えてみてください。普段は戦術画面の ＋ － ボタンを使います。",
       "learning.lesson.T01.step.change_scale.objective": "縮尺を変えてみる",
       "learning.lesson.T01.step.change_scale.why": "近接戦闘は狭い縮尺、船団全体の配置は広い縮尺のほうが読み取りやすくなります。",
       "learning.lesson.T01.step.convoy_vs_ownship.instruction": "中央の自艦と、その周囲の商船の表示を確認してください。",
@@ -6939,7 +6943,7 @@ window.ASDIC_CAPABILITIES = (function () {
       "learning.lesson.T10.stage.note": "接触と自動ソナーを有効にし、TRR射撃解ができる過程を見られるようにしてあります",
       /* learning.lesson */
       "learning.lesson.T10.step.find_trr_display.historyNote": "繰り返しの反響距離を時間に沿って記録し、投下時機を指示する装備の概念は実在しました。本ゲームの表示は、その概念を大きく簡略化したものです。",
-      "learning.lesson.T10.step.find_trr_display.instruction": "兵装タブまたは戦術画面のTRR表示を確認してください。",
+      "learning.lesson.T10.step.find_trr_display.instruction": "TRR タブの記録紙を確認してください。",
       "learning.lesson.T10.step.find_trr_display.objective": "TRR表示を見つける",
       "learning.lesson.T10.step.find_trr_display.why": "繰り返し得られた反響の距離変化を、時間に沿って並べたものです。",
       "learning.lesson.T10.step.meaning_of_fire.commonMistake": "FIREだけを信じて、信管深度の設定を確認しないこと。",
@@ -7850,7 +7854,7 @@ window.ASDIC_CAPABILITIES = (function () {
       /* tutorial */
       "tutorial.drt.declutter.body": "上部のダイヤルで<b>縮尺・時間範囲・接触選択・カメラ</b>を変更します。表示が混み合うときは時間範囲を短くするか、接触を1つだけ選んでください。説明が再び必要なときは右上の<b>?</b>を押してください。",
       "tutorial.drt.declutter.title": "表示の整理とヘルプ",
-      "tutorial.drt.ownTrack.body": "緑の三角形と点は<b>自艦が通過した位置</b>です。30秒ごとに記録され、1分ごとに当時の針路を示す艦形記号と時刻が付きます。まずこれで、どの方向から接近したかを読み取ります。",
+      "tutorial.drt.ownTrack.body": "緑の線は<b>自艦が実際に通った跡</b>で、旋回は曲線に見えます。1分ごとに当時の針路を示す艦形記号と時刻が付きます。青い線は商船です。まずどの方向から接近したかを読みます。",
       "tutorial.drt.ownTrack.title": "自艦の航跡と時刻表示",
       "tutorial.drt.pencilToggle.body": "右上の<b>鉛筆ボタン</b>で趨勢レイヤーをオン・オフします。OFFでは生の観測点のばらつきをそのまま見て、ONでは整理された移動傾向を見ます。2つの表示を交互に比較するのが最も正確な判読法です。",
       "tutorial.drt.pencilToggle.title": "鉛筆トグル",
@@ -12802,7 +12806,7 @@ function tick(ts) {
   if (lastTs == null) lastTs = ts; let fdt = (ts - lastTs) / 1000; lastTs = ts; fdt = Math.min(fdt, 0.25);
   accumulator += fdt * G.timeScale; let steps = 0;
   while (accumulator >= FIXED_DT && steps < 600) { stepSim(FIXED_DT); accumulator -= FIXED_DT; steps++; }
-  if (typeof render === 'function') render(); requestAnimationFrame(tick);
+  requestAnimationFrame(tick); if (typeof render === 'function') { try { render(); } catch (e) { console.warn('[render]', e); } }
 }
 function restartGame(opts) {
   G = newGame(opts || { difficulty: G ? G.diffKey : 'sailor' }); if (typeof window !== 'undefined') window.G = G; accumulator = 0; lastTs = null;
@@ -14487,8 +14491,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
       const pts = G.plot.ownTrack.filter(p => G.time - p.t <= span);
       if (pts.length > 1) {
         ctx.strokeStyle = PL.ph(0.28); ctx.lineWidth = 1.2; ctx.beginPath();
-        pts.forEach((p, i) => { const s = w2sRadar(p.x, p.y, view); if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); });
-        ctx.stroke();
+        strokeCurve(ctx, trackSamples(G.time - span, view.scale || 0.1).map(q => w2sRadar(q.sx, q.sy, view)));
         for (const p of pts) {
           if (Math.round(p.t) % 60 > 20) continue;                 // 1분 표식만 크게
           const s = w2sRadar(p.x, p.y, view);
@@ -14803,6 +14806,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
   function renderSonar() {
     const view = fitCanvas(els.sonarCanvas);
     const ctx = sonarCtx;
+    if (view.w < 60 || view.h < 60) return;
     ctx.clearRect(0, 0, view.w, view.h);
     ctx.fillStyle = '#0a100d';
     ctx.fillRect(0, 0, view.w, view.h);
@@ -14938,212 +14942,119 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
     syncAutoSearchButtons();
   }
 
-  /* ---------------- 렌더: TRR (종이 기록계 + 수동 PLOTTER BAR) ---------------- */
+  /* ---------------- 렌더: TRR (v32.0) ----------------
+     실물 기록기처럼 종이는 아래로 흐르고 거리는 가로다(왼쪽 끝 0). 새 자국은 맨 위에 찍힌다.
+     투명판의 평행선을 자국 줄과 나란히 맞추면 그 기울기가 접근율이고, 자국이 발사선에 닿는 순간이 투하 시각이다.
+     발사선 = 투명판과 같은 기울기로, 맨 위(지금)에서 발사 거리를 지나는 선. 그래서 반향이 끊긴 뒤에도 이미 찍힌 자국이 발사선으로 다가간다.
+     발사 거리는 원래 제원 함수(trrDepthChargeProfile·trrHedgehogProfile)의 답을 그대로 쓴다 — 판정·잠금은 하나도 바꾸지 않았다.
+     v31.16 의 좁은 가로 기록지(시간이 가로)를 대신한다. */
   let trrPlotterGeom = null;
   let trrPlotterDragging = false;
+  let trrDragFrom = null;
+  let trrScaleFar = false;
 
   function trrUiWord(key) {
     const L = (window.I18N && window.I18N.lang) || 'ko';
     const D = {
-      wait:    { ko:'반향 기록 대기', en:'WAITING FOR TRACE', ja:'反響記録待ち' },
-      drag:    { ko:'기록선에 맞춰 드래그', en:'DRAG TO TRACE', ja:'記録線に合わせてドラッグ' },
-      align:   { ko:'기록선에 정렬', en:'ALIGN TRACE', ja:'記録線に整列' },
-      aligned: { ko:'TRACE 정렬됨', en:'TRACE ALIGNED', ja:'TRACE 整列' },
-      auto:    { ko:'승조원 자동 정렬', en:'CREW AUTO ALIGN', ja:'乗員自動整列' },
+      wait:    { ko:'반향 대기', en:'WAITING FOR ECHOES', ja:'反響待ち' },
+      drag:    { ko:'선을 자국과 나란히', en:'LINE UP WITH TRACE', ja:'線を記録に平行に' },
+      align:   { ko:'선을 자국과 나란히', en:'LINE UP WITH TRACE', ja:'線を記録に平行に' },
+      aligned: { ko:'맞음', en:'ALIGNED', ja:'整列' },
+      auto:    { ko:'승조원이 맞춤', en:'CREW ALIGNED', ja:'乗員が整列' },
+      dc:      { ko:'폭뢰', en:'DC', ja:'爆雷' }, hh: { ko:'헤지호그', en:'HH', ja:'HH' },
     };
     return (D[key] && (D[key][L] || D[key].en)) || key;
   }
-  function trrLineAngleNorm(a) {
-    while (a > 90) a -= 180;
-    while (a < -90) a += 180;
-    return a;
-  }
-  function trrLineAngleError(a,b) {
-    return Math.abs(trrLineAngleNorm(a-b));
-  }
+  const trrScreenAngle = c => r2d(Math.atan(c * trrPlotterGeom.kx / trrPlotterGeom.ky));
+  /* 잡은 자리의 선이 손가락을 따라온다. 자국과 5도 안이면 붙는다 */
   function trrPlotterPointer(ev) {
     if (!G || (G.auto && G.auto.weapons) || !trrPlotterGeom || !trrPlotterGeom.hasTrace) return;
-    const r = els.trrCanvas.getBoundingClientRect();
-    const px = ev.clientX - r.left, py = ev.clientY - r.top;
-    const dx = px - trrPlotterGeom.ax, dy = py - trrPlotterGeom.ay;
-    if (Math.hypot(dx,dy) < 8) return;
-    G.trr.plotterAngle = trrLineAngleNorm(r2d(Math.atan2(dy,dx)));
-    G.trr.plotterContactId = G.designated || null;
+    const r = els.trrCanvas.getBoundingClientRect(), g = trrPlotterGeom;
+    const px = ev.clientX - r.left, age = Math.max(g.paper * 0.2, (ev.clientY - r.top - g.top) / g.ky);
+    if (ev.type === 'pointerdown' || !trrDragFrom) { trrDragFrom = { x: px, rate: G.trr.plotterRate || 0 }; ev.preventDefault(); return; }
+    if (Math.abs(px - trrDragFrom.x) < 3) return;
+    let c = clampN(trrDragFrom.rate + (px - trrDragFrom.x) / g.kx / age, -6, 20);
+    const fit = G.trr.fit;
+    if (fit && Math.abs(trrScreenAngle(c) - trrScreenAngle(-fit.b)) < 5) c = -fit.b;
+    G.trr.plotterRate = c; G.trr.plotterContactId = G.designated || null;
     ev.preventDefault();
   }
 
   function renderTRR() {
-    const view = fitCanvas(els.trrCanvas);
-    const ctx = trrCtx;
-    const W = view.w, H = view.h;
+    const view = fitCanvas(els.trrCanvas), ctx = trrCtx, W = view.w, H = view.h;
+    if (W < 40 || H < 60) return;
+    const now = G.time, top = 26, YARD = UNIT() === 'yd', U = YARD ? M_PER_YD : 1;
+    const es = G.trr.echoes.filter(e => now - e.t < 280 && Number.isFinite(trrEchoRange(e)));
+    const last = es.length ? es[es.length - 1] : null;
+    /* 거리척 둘. 척이 바뀌면 종이 속도도 같이 바뀌어 기울기는 그대로 보인다 */
+    if (last) { const d = trrEchoRange(last) / U; if (d > 1180) trrScaleFar = true; else if (d < 1080) trrScaleFar = false; }
+    const DISP = trrScaleFar ? 2400 : 1200, PAPER = trrScaleFar ? 240 : 120, RMAX = DISP * U;
+    const kx = W / RMAX, ky = (H - top) / PAPER, X = r => r * kx, Y = a => top + a * ky;
+    const seg = (x0, y0, x1, y1, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w || 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+    ctx.setLineDash([]); ctx.textBaseline = 'alphabetic';
 
-    // 종이 배경 (기계식 기록지 느낌)
-    ctx.fillStyle = '#d9d0b4';
-    ctx.fillRect(0, 0, W, H);
-
-    const YARD = UNIT() === 'yd';
-    const UN = YARD ? 'Y' : 'M';
-    const T = 75;
-    const DISPLAY_MAX = 1200;
-    const RMAX = YARD ? DISPLAY_MAX * M_PER_YD : DISPLAY_MAX;
-    const now = G.time;
-    const x = t => W - ((now - t) / T) * W;
-    const trrDisplayRange = m => YARD ? m / M_PER_YD : m;
-    const y = r => H - 8 - (clampN(trrDisplayRange(r), 0, DISPLAY_MAX) / DISPLAY_MAX) * (H - 16);
-
-    // 격자
-    ctx.strokeStyle = 'rgba(90,70,40,0.25)';
-    ctx.fillStyle = 'rgba(90,70,40,0.6)';
-    ctx.font = '9px "Share Tech Mono", monospace';
-    ctx.lineWidth = 1;
-    for (let d = 0; d <= DISPLAY_MAX; d += 300) {
-      const meters = YARD ? d * M_PER_YD : d;
-      ctx.beginPath(); ctx.moveTo(0, y(meters)); ctx.lineTo(W, y(meters)); ctx.stroke();
-      if (d > 0) ctx.fillText(String(d) + (d === DISPLAY_MAX ? ' ' + UN : ''), 3, y(meters) - 2);
+    /* 종이 */
+    ctx.fillStyle = '#d9d0b4'; ctx.fillRect(0, 0, W, H);
+    const tick = DISP / 4;
+    for (let d = tick / 2; d < DISP; d += tick / 2) seg(X(d * U), top, X(d * U), H, 'rgba(90,70,40,' + (d % tick ? 0.10 : 0.24) + ')');
+    for (let a = now % 15; a < PAPER; a += 15) seg(0, Y(a), W, Y(a), 'rgba(90,70,40,0.13)');
+    /* 잔향 얼룩 — 종이와 함께 흐른다(시각으로 정해져 떨리지 않는다) */
+    for (let k = Math.floor(now / 1.5), i = 0; i < PAPER / 1.5; i++, k--) {
+      if (k < 0) break; let q = Math.imul(k + 7, 0x9E3779B1) >>> 0; const y = Y(now - k * 1.5);
+      for (let j = 0; j < 5; j++) { q = (Math.imul(q ^ (q >>> 15), 0x2c1b3c6d) + 0x9E3779B9) >>> 0; const u = q / 4294967296, v = ((q >>> 7) & 1023) / 1023; const d = u * u * DISP; ctx.fillStyle = 'rgba(46,36,21,' + ((0.05 + 0.13 * Math.exp(-d / 180)) * v).toFixed(3) + ')'; ctx.fillRect(X(d * U), y - 1, 3 + v * 7, 2); }
     }
-    const tStart = Math.ceil((now - T) / 15) * 15;
-    for (let t = tStart; t <= now; t += 15) {
-      ctx.beginPath(); ctx.moveTo(x(t), 0); ctx.lineTo(x(t), H); ctx.stroke();
-    }
+    /* 반향이 흐려지는 근거리(450→120m) */
+    const ng = ctx.createLinearGradient(X(450), 0, X(HARD_ECHO_FLOOR), 0);
+    ng.addColorStop(0, 'rgba(170,60,50,0)'); ng.addColorStop(1, 'rgba(170,60,50,0.14)'); ctx.fillStyle = ng; ctx.fillRect(0, top, X(450), H - top);
 
-    // v31.20: 실제 게임 물리에 맞춰 450→120m의 점진적 근접 열화를 종이에 표시한다.
-    // 붉은 띠는 '반향 불가' 영역이 아니라 점점 신뢰가 떨어지는 구간이다.
-    const degradeTop = 450, hardFloor = HARD_ECHO_FLOOR;
-    const gy0 = y(degradeTop), gy1 = y(hardFloor);
-    const g = ctx.createLinearGradient(0, gy0, 0, gy1);
-    g.addColorStop(0, 'rgba(170,60,50,0.01)');
-    g.addColorStop(1, 'rgba(170,60,50,0.16)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, gy0, W, Math.max(0, gy1 - gy0));
-    ctx.strokeStyle = 'rgba(170,60,50,0.38)'; ctx.setLineDash([4,3]);
-    ctx.beginPath(); ctx.moveTo(0, gy1); ctx.lineTo(W, gy1); ctx.stroke(); ctx.setLineDash([]);
+    /* 자국 — 왼쪽 끝이 잰 거리 */
+    for (const e of es) { const a = now - e.t; if (a > PAPER) continue; const r = trrEchoRange(e); if (r > RMAX) continue; ctx.fillStyle = 'rgba(38,28,14,0.92)'; ctx.fillRect(X(r), Y(a) - 2, Math.max(12, W * 0.035), 4); }
 
-    // 실제 반향 기록선
-    const es = G.trr.echoes.filter(e => now - e.t < T);
-    ctx.strokeStyle = '#2e2415';
-    ctx.fillStyle = '#2e2415';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    es.forEach((e, i) => {
-      const px = x(e.t), py = y(e.r);
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-    });
-    ctx.stroke();
-    for (const e of es) { ctx.beginPath(); ctx.arc(x(e.t), y(e.r), 2.4, 0, Math.PI * 2); ctx.fill(); }
-
-    const fit = G.trr.fit;
-    const manual = !(G.auto && G.auto.weapons);
-    const last = es.length ? es[es.length-1] : null;
-    let idealAngle = null, plotterAngle = null, aligned = false, manualFit = null;
-
-    // 접촉을 바꾸면 수동 투명판은 새 기록선에서 다시 맞춘다.
-    if (G.trr.plotterContactId !== (G.designated || null)) {
-      G.trr.plotterContactId = G.designated || null;
-      if (manual) G.trr.plotterAngle = null;
-    }
-
-    if (fit && last) {
-      const dt = 12;
-      const p0x = x(last.t - dt), p0y = y(fit.a + fit.b * (last.t - dt));
-      const p1x = x(last.t), p1y = y(fit.a + fit.b * last.t);
-      idealAngle = trrLineAngleNorm(r2d(Math.atan2(p1y-p0y,p1x-p0x)));
-      if (!manual) G.trr.plotterAngle = idealAngle;             // 자동 폭뢰반은 승조원이 맞춘다.
-      if (G.trr.plotterAngle == null) G.trr.plotterAngle = 0;   // 수동은 수평 상태에서 시작.
-      plotterAngle = trrLineAngleNorm(G.trr.plotterAngle);
-      aligned = trrLineAngleError(plotterAngle, idealAngle) <= 4.5;
-
-      /* 수동 투명판의 눈에 보이는 기울기 자체를 게임용 해법으로 환산한다.
-         별도 TMA/실제 U-보트 좌표를 읽지 않고, 마지막 실제 반향점을 통과하는 선 하나만 만든다. */
-      if (manual) {
-        const xScale = W / T;
-        const yScale = (H - 16) / Math.max(1, RMAX);
-        let b = -Math.tan(d2r(plotterAngle)) * (xScale / Math.max(1e-6,yScale));
-        b = clampN(b, -20, 20);
-        /* v31.42: 선은 잡음 섞인 마지막 반향 한 점이 아니라, 자함운동을 보정한 '지금 거리'를 지나게 한다.
-           기울기는 여전히 사용자가 맞춘 bar의 것이다. */
-        const a = fit.geo ? (fit.a + fit.b * now) - b * now : last.r - b * last.t;
-        if (b < -0.3) manualFit = { a:a, b:b, rms:fit.rms, n:fit.n, lastEchoT:last.t, lastBearing:fit.lastBearing };
+    /* 투명판 */
+    const fit = G.trr.fit, manual = !(G.auto && G.auto.weapons), has = !!(fit && last);
+    trrPlotterGeom = { hasTrace: has, top, kx, ky, paper: PAPER };
+    if (G.trr.plotterContactId !== (G.designated || null)) { G.trr.plotterContactId = G.designated || null; if (manual) G.trr.plotterRate = null; }
+    let aligned = false, manualFit = null, c = 0;
+    if (has) {
+      if (!manual) G.trr.plotterRate = -fit.b;               // 자동 폭뢰반은 승조원이 맞춘다
+      if (G.trr.plotterRate == null) G.trr.plotterRate = 0;  // 수동은 곧게 선 상태에서 시작
+      c = G.trr.plotterRate; aligned = Math.abs(trrScreenAngle(c) - trrScreenAngle(-fit.b)) <= 5;
+      if (manual && c > 0.3) {
+        /* v31.42 와 같음: 자함운동을 보정한 '지금 거리'를 지나고, 기울기는 사람이 맞춘 것 */
+        const a0 = fit.geo ? (fit.a + fit.b * now) + c * now : trrEchoRange(last) + c * last.t;
+        manualFit = { a: a0, b: -c, rms: fit.rms, n: fit.n, lastEchoT: last.t, lastBearing: fit.lastBearing };
       }
     }
+    G.trr.plotterAngle = c; G.trr.plotterAligned = !!aligned; G.trr.plotterManualFit = manualFit; G.trr.plotterManualRate = manualFit ? c : null;
+    const mDc = manualFit ? trrDepthChargeProfile(manualFit) : null, mHh = manualFit ? trrHedgehogProfile(manualFit) : null;
+    G.trr.plotterManualFire = aligned && mDc ? mDc.fire : null; G.trr.plotterManualHhFire = aligned && mHh ? mHh.fire : null;
 
-    G.trr.plotterAligned = !!aligned;
-    G.trr.plotterManualFit = manualFit;
-    G.trr.plotterManualRate = manualFit ? -manualFit.b : null;
-    const manualDc = manualFit ? trrDepthChargeProfile(manualFit) : null;
-    const manualHh = manualFit ? trrHedgehogProfile(manualFit) : null;
-    G.trr.plotterManualFire = (aligned && manualDc) ? manualDc.fire : null;
-    G.trr.plotterManualHhFire = (aligned && manualHh) ? manualHh.fire : null;
-
-    // 외삽 점선: 자동은 기계가 구한 trace, 수동은 정렬된 plotter bar 기울기를 사용.
-    const extFit = (manual && aligned && manualFit) ? manualFit : fit;
-    if (extFit && last) {
-      const rNow = extFit.a + extFit.b * now;
-      ctx.strokeStyle = 'rgba(46,36,21,0.6)';
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(x(last.t), y(last.r));
-      ctx.lineTo(x(now), y(Math.max(rNow, 0)));
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.strokeStyle = '#2e2415';
-      ctx.beginPath(); ctx.arc(x(now) - 3, y(Math.max(rNow, 0)), 3.5, 0, Math.PI * 2); ctx.stroke();
-    }
-
-    // PLOTTER BAR: 마지막 반향점을 축으로 실제 사용자가 회전시키는 투명판.
-    if (last && fit) {
-      const ax=x(last.t), ay=y(last.r);
-      trrPlotterGeom = { ax:ax, ay:ay, hasTrace:true };
-      const ang=d2r(plotterAngle == null ? 0 : plotterAngle);
-      ctx.save();
-      ctx.translate(ax,ay); ctx.rotate(ang);
-      ctx.fillStyle = manual ? 'rgba(180,126,25,0.11)' : 'rgba(35,120,85,0.10)';
-      ctx.fillRect(-76,-18,152,36);
-      ctx.strokeStyle = aligned ? 'rgba(20,105,72,0.82)' : (manual ? 'rgba(145,92,15,0.82)' : 'rgba(20,105,72,0.72)');
-      ctx.lineWidth=1.2;
-      for (let oy=-12; oy<=12; oy+=6) { ctx.beginPath(); ctx.moveTo(-72,oy); ctx.lineTo(72,oy); ctx.stroke(); }
-      ctx.fillStyle = aligned ? '#176b4a' : '#805414';
-      ctx.font='9px "Share Tech Mono",monospace';
-      ctx.fillText('PLOTTER BAR',-34,-22);
+    if (has) {
+      const src = manual ? manualFit : fit, dcP = manual ? mDc : (G.trr.dcProfile || trrDepthChargeProfile(fit)), hhP = manual ? mHh : (G.trr.hhProfile || trrHedgehogProfile(fit));
+      const at = p => p && src && Number.isFinite(p.fire) ? src.a + src.b * p.fire : null, dcR = at(dcP), hhR = G.weapons.hhAmmo > 0 ? at(hhP) : null, base = dcR == null ? 0 : dcR;
+      const L = (r0, col, w) => seg(X(r0), top, X(r0 + c * PAPER), H, col, w), etch = aligned ? 'rgba(13,122,76,' : 'rgba(150,84,20,';
+      ctx.save(); ctx.beginPath(); ctx.rect(0, top, W, H - top); ctx.clip();
+      ctx.fillStyle = aligned ? 'rgba(80,190,140,0.10)' : 'rgba(210,150,50,0.12)';
+      ctx.beginPath(); ctx.moveTo(X(base), top); ctx.lineTo(X(base) + W * 4, top); ctx.lineTo(X(base + c * PAPER) + W * 4, H); ctx.lineTo(X(base + c * PAPER), H); ctx.fill();
+      for (let k = 1; k < 16; k++) L(base + k * RMAX / 12, etch + (k % 2 ? '0.28)' : '0.5)'), 1.2);
+      /* 발사선 둘. 라벨은 선을 따라 눕힌다 */
+      const fl = (r0, fireT, col, word, frac) => {
+        if (r0 == null) return; const dt = fireT - now, hot = aligned && dt <= 2.5 && dt > -2.5; L(r0, hot ? '#ff2a14' : col, hot ? 5 : 3);
+        const yl = top + (H - top) * frac, xl = X(r0 + c * (yl - top) / ky); if (xl < 10 || xl > W - 10) return;
+        const ang = Math.atan2(ky, c * kx); ctx.save(); ctx.translate(xl, yl); ctx.rotate(ang > Math.PI / 2 ? ang - Math.PI : ang); ctx.font = '700 12.5px "Share Tech Mono",monospace'; ctx.textAlign = 'center'; ctx.fillStyle = col; ctx.fillText(word, 0, -6); ctx.restore();
+      };
+      fl(hhR, hhP && hhP.fire, '#7a5310', trrUiWord('hh'), 0.62); fl(dcR, dcP && dcP.fire, '#b3261a', trrUiWord('dc') + ' ' + G.weapons.dcArmDepth + 'm', 0.8);
       ctx.restore();
-      ctx.fillStyle = aligned ? '#176b4a' : '#805414';
-      ctx.beginPath(); ctx.arc(ax,ay,3.3,0,Math.PI*2); ctx.fill();
-    } else {
-      trrPlotterGeom = { ax:0, ay:0, hasTrace:false };
     }
 
-    // 무기별 FIRING LINE. 수동은 사용자가 맞춘 bar의 기울기에서 계산한 게임용 선을 표시한다.
-    function drawFiringLine(profile, sourceFit, label, color, labelDy) {
-      if (!profile || !sourceFit || !Number.isFinite(profile.fire)) return;
-      const rr = sourceFit.a + sourceFit.b * profile.fire;
-      if (!Number.isFinite(rr) || rr < 0 || rr > RMAX * 1.15) return;
-      const py = y(rr);
-      ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.setLineDash([7,3]);
-      ctx.beginPath(); ctx.moveTo(0,py); ctx.lineTo(W,py); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle=color; ctx.font='bold 9px "Share Tech Mono",monospace';
-      ctx.fillText(label, Math.max(52,W-76), Math.max(10,Math.min(H-3,py+(labelDy||-3))));
-    }
-    if (manual) {
-      if (aligned && manualFit) {
-        drawFiringLine(manualDc,manualFit,'DC FIRE','#9d281f',-3);
-        drawFiringLine(manualHh,manualFit,'HH FIRE','#6f4b13',10);
-      }
-    } else if (fit) {
-      const dcP = G.trr.dcProfile || trrDepthChargeProfile(fit);
-      const hhP = G.trr.hhProfile || trrHedgehogProfile(fit);
-      drawFiringLine(dcP,fit,'DC FIRE','#9d281f',-3);
-      drawFiringLine(hhP,fit,'HH FIRE','#6f4b13',10);
-    }
+    /* 거리척 */
+    ctx.fillStyle = '#2b2a26'; ctx.fillRect(0, 0, W, top); ctx.font = '12px "Share Tech Mono",monospace'; ctx.fillStyle = '#d9d0b4';
+    for (let d = 0; d <= DISP; d += tick) { const x = X(d * U); ctx.textAlign = d === 0 ? 'left' : d === DISP ? 'right' : 'center'; ctx.fillText(d === 0 ? (YARD ? '0y' : '0m') : String(d), clampN(x, 5, W - 5), 16); seg(x, top - 5, x, top, '#d9d0b4', 1.5); }
+    ctx.textAlign = 'left';
 
-    // 상태띠
     if (els.trrPlotterStatus) {
-      let msg='PLOTTER BAR · ';
-      els.trrPlotterStatus.classList.toggle('manual',manual);
-      els.trrPlotterStatus.classList.toggle('aligned',!!aligned);
-      if (!fit) msg += trrUiWord('wait');
-      else if (!manual) msg += trrUiWord('auto') + ' · ' + trrUiWord('aligned');
-      else if (aligned) msg += trrUiWord('aligned');
-      else msg += (G.trr.plotterAngle == null ? trrUiWord('drag') : trrUiWord('align'));
-      els.trrPlotterStatus.textContent=msg;
+      els.trrPlotterStatus.classList.toggle('manual', manual); els.trrPlotterStatus.classList.toggle('aligned', !!aligned);
+      els.trrPlotterStatus.textContent = !has ? trrUiWord('wait') : !manual ? trrUiWord('auto') : aligned ? trrUiWord('aligned') : trrUiWord('align');
     }
   }
 
@@ -15210,10 +15121,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
     const readFit = manualPlotter ? (G.trr.plotterAligned ? G.trr.plotterManualFit : null) : fit;
     const readRate = manualPlotter ? (G.trr.plotterAligned ? G.trr.plotterManualRate : null) : G.trr.rate;
     const ft = manualPlotter ? (G.trr.plotterAligned ? G.trr.plotterManualFire : null) : trrFireTime();
-    els.trrRate.textContent = (readRate == null) ? '—'
-      : (readRate > 0
-        ? TT('trr.rateClosing', { rate: RATE(readRate) })
-        : TT('trr.rateOpening', { rate: RATE(Math.abs(readRate)) }));
+    els.trrRate.textContent = readRate == null ? '—' : (readRate < 0 ? '−' : '') + RATE(Math.abs(readRate));
     if (readFit) {
       const d0 = (-readFit.a / readFit.b) - G.time;
       els.trrT0.textContent = d0 > 0 ? d0.toFixed(0) + 's' : TT('trr.cpaPassed');
@@ -16084,7 +15992,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
       cv.addEventListener('pointermove', (e) => { if (trrPlotterDragging) trrPlotterPointer(e); });
       const endPlotter = (e) => {
         if (!trrPlotterDragging) return;
-        trrPlotterDragging = false; cv.classList.remove('plotter-dragging');
+        trrPlotterDragging = false; trrDragFrom = null; cv.classList.remove('plotter-dragging');
         try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
       };
       cv.addEventListener('pointerup', endPlotter); cv.addEventListener('pointercancel', endPlotter);
@@ -16634,7 +16542,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
     const s0 = drtW2S(p0.x, p0.y, w, h), s1 = drtW2S(p1.x, p1.y, w, h);
     ctx.strokeStyle = 'rgba(' + rgb + ',' + (0.8 * a).toFixed(2) + ')';
     ctx.lineWidth = sel ? 2 : 1.4; ctx.setLineDash([]);
-    ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke();
+    { const cv = drtContactCurve(c, tr); if (cv) for (const r of cv) strokeCurve(ctx, r.map(p => drtW2S(p.x, p.y, w, h))); else { ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.stroke(); } }
     // 현재 추정 위치 (동결 단계에서는 마지막 유효 추세지점에 고정)
     const nowP = frozen ? trendAt(tr, tr.tLast) : trendAt(tr, G.time);
     const ns = drtW2S(nowP.x, nowP.y, w, h);
@@ -16682,6 +16590,65 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
       ctx.fillStyle = frozen ? 'rgba(150,90,30,0.95)' : 'rgba(150,60,30,0.95)';
       ctx.fillText(subTxt, lx, ly + 13);
     }
+  }
+
+  /* ── v32.1 작도판 항적 ── 30초 점·1분 함형 기호·표적 관측점은 그대로 찍고(2026-12-24 「점을 찍는건 그대로」), 점 사이를 잇는 선만 바꾼다.
+     배가 실제로 지나간 자리를 1초 기록으로 이어 선회가 곡선으로 보이게 한다.
+     쓰는 것: 자함(sx,sy)과 상선(convoy)뿐이다. 같은 기록에 잠수함의 실제 좌표(ux,uy,subs)도 있지만 복기용이므로 절대 읽지 않는다.
+     표적은 관측점만으로 부드럽게 이은 추정선이다(drtContactCurve). */
+  function trackSamples(cut, scale) {
+    const S = (G.history && G.history.samples) || [], n = S.length; if (!n) return [];
+    let i0 = 0, hi = n; while (i0 < hi) { const m = (i0 + hi) >> 1; if (S[m].t < cut) i0 = m + 1; else hi = m; }
+    const step = Math.max(1, Math.min(10, Math.floor(0.7 / Math.max(1e-4, scale * 7)))), out = [];   /* 축소했을 때는 1픽셀도 안 되는 점을 건너뛴다 */
+    for (let i = i0; i < n; i += step) out.push(S[i]);
+    if (out.length && out[out.length - 1] !== S[n - 1]) out.push(S[n - 1]);
+    return out;
+  }
+  function strokeCurve(ctx, pts) {   /* 점 사이 중점을 지나는 곡선 — 점은 그대로 지나가는 길잡이가 된다 */
+    if (pts.length < 2) return; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(pts[i].x, pts[i].y, (pts[i].x + pts[i + 1].x) / 2, (pts[i].y + pts[i + 1].y) / 2);
+    const e = pts[pts.length - 1]; ctx.lineTo(e.x, e.y); ctx.stroke();
+  }
+  function drtHull(ctx, s, heading, len, fill, stroke) {
+    const L = len / 2, B = Math.max(2.4, len * 0.17); ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(deg2rad(heading)); ctx.beginPath(); ctx.moveTo(0, -L);
+    ctx.quadraticCurveTo(B, -L * 0.45, B, 0); ctx.lineTo(B * 0.8, L); ctx.lineTo(-B * 0.8, L); ctx.lineTo(-B, 0); ctx.quadraticCurveTo(-B, -L * 0.45, 0, -L); ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); } ctx.restore();
+  }
+  function drawDrtTracks(ctx, w, h) {
+    const v = drtView(), S = trackSamples(drtTimeCut(), v.scale); ctx.save(); ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    /* 상선 — 옅은 청회색. 침몰한 배는 그 자리에 × */
+    const ships = (G.convoy && G.convoy.ships) || [];
+    ships.forEach((m, k) => {
+      const seg = []; let run = [], px = null, dead = !m.alive;
+      for (const q of S) { const c = q.convoy && q.convoy[k]; if (!c || !c.alive) { if (run.length) seg.push(run); run = []; px = null; continue; } if (px && Math.hypot(c.x - px.x, c.y - px.y) > 40 * Math.max(1, q.t - px.t)) { seg.push(run); run = []; } px = { x: c.x, y: c.y, t: q.t }; run.push(drtW2S(c.x, c.y, w, h)); }
+      if (!dead) run.push(drtW2S(m.x, m.y, w, h)); if (run.length) seg.push(run);
+      ctx.strokeStyle = 'rgba(62,92,124,0.42)'; ctx.lineWidth = 1.2; for (const r of seg) strokeCurve(ctx, r);
+      const s = drtW2S(m.x, m.y, w, h); if (s.x < -30 || s.x > w + 30 || s.y < -30 || s.y > h + 30) return;
+      if (dead) { ctx.strokeStyle = 'rgba(138,47,47,0.7)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(s.x - 5, s.y - 5); ctx.lineTo(s.x + 5, s.y + 5); ctx.moveTo(s.x + 5, s.y - 5); ctx.lineTo(s.x - 5, s.y + 5); ctx.stroke(); return; }
+      drtHull(ctx, s, m.heading, clamp(130 * v.scale, 11, 60), 'rgba(62,92,124,0.75)');
+    });
+    /* 자함 */
+    if (S.length) { const pts = S.map(q => drtW2S(q.sx, q.sy, w, h)); pts.push(drtW2S(G.ship.x, G.ship.y, w, h)); ctx.strokeStyle = 'rgba(40,70,55,0.75)'; ctx.lineWidth = 1.3; strokeCurve(ctx, pts); }
+    ctx.restore();
+  }
+  function drawDrtOwnHull(ctx, w, h) { drtHull(ctx, drtW2S(G.ship.x, G.ship.y, w, h), G.ship.heading, clamp(93 * drtView().scale, 17, 60), '#1f5138', '#e9e3d3'); }
+  /* 표적 추정 항적 — 관측점마다 앞뒤 관측을 시간 가중으로 고르게 해(국소 직선 맞춤) 선회가 곡선으로 드러나게 한다.
+     끝 25초는 원래 추세선으로 이어 붙여 다이아몬드·예측선과 어긋나지 않는다. 70초 넘게 관측이 빈 곳은 잇지 않는다 */
+  function drtContactCurve(c, tr) {
+    const fx = drtVisibleFixes(c).filter(f => f.t <= tr.tLast + 0.01); if (fx.length < 4) return null; const out = []; let run = [], gaps = fx.slice(1).map((f, i) => f.t - fx[i].t).filter(g => g <= 70).sort((a, b) => a - b); const BW = clamp((gaps[gaps.length * 0.7 | 0] || 8) * 2.2, 24, 50);   /* 관측이 뜸할수록 넓게 고른다 */
+    const smooth = a => a.length < 5 ? a : a.map((p, i) => { let S = 0, x = 0, y = 0; const m = Math.min(5, i, a.length - 1 - i); for (let j = -m; j <= m; j++) { const q = 1 - Math.abs(j) / (m + 1); S += q; x += q * a[i + j].x; y += q * a[i + j].y; } return { x: x / S, y: y / S }; });
+    for (let i = 0; i < fx.length; i++) {
+      if (i && fx[i].t - fx[i - 1].t > 70) { if (run.length > 1) out.push(run); run = []; }
+      const n = i < fx.length - 1 && fx[i + 1].t - fx[i].t <= 70 ? Math.max(1, Math.ceil((fx[i + 1].t - fx[i].t) / 4)) : 1;
+      for (let k = 0; k < n; k++) {
+        const t = fx[i].t + (n > 1 ? (fx[i + 1].t - fx[i].t) * k / n : 0); let S = 0, St = 0, Stt = 0, X = 0, TX = 0, Y = 0, TY = 0;
+        for (const f of fx) { const d = f.t - t; if (Math.abs(d) > BW * 3) continue; const q = Math.exp(-0.5 * d * d / (BW * BW)) * (f.confidence != null ? Math.max(0.05, f.confidence) : 0.5); S += q; St += q * d; Stt += q * d * d; X += q * f.x; TX += q * d * f.x; Y += q * f.y; TY += q * d * f.y; }
+        const D = S * (Stt + S * 40) - St * St; if (!(D > 1e-9)) continue; let x = ((Stt + S * 40) * X - St * TX) / D, y = ((Stt + S * 40) * Y - St * TY) / D;
+        const u = clamp((t - (tr.tLast - 25)) / 25, 0, 1), e = u * u * (3 - 2 * u); if (e > 0) { const p = trendAt(tr, t); x += (p.x - x) * e; y += (p.y - y) * e; }
+        run.push({ x, y });
+      }
+    }
+    if (run.length > 1) out.push(run); return out.length ? out.map(a => smooth(smooth(a))) : null;
   }
 
   function renderDRTPlotCanvas() {
@@ -16739,12 +16706,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
 
     // ── 자함 항적 (30초 점 · 1분 강조) ──
     const own = drtVisibleOwn();
-    if (own.length > 1) {
-      ctx.strokeStyle = 'rgba(40,70,55,0.75)'; ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      own.forEach((p, i) => { const s = drtW2S(p.x, p.y, w, h); i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y); });
-      ctx.stroke();
-    }
+    drawDrtTracks(ctx, w, h);
     const lstep = drtLabelStep();
     for (const p of own) {
       const s = drtW2S(p.x, p.y, w, h);
@@ -16939,7 +16901,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
         const info = TT('drt.reacquireLastContact', { time: drtClock(lf.t), age: ageRound });
         ctx.font = 'bold 10px "Share Tech Mono", monospace';
         const tw2 = ctx.measureText(info).width;
-        const bx = Math.max(38, w - tw2 - 18), by = 18;
+        const bx = Math.max(38, w - tw2 - 66), by = 18;
         ctx.fillStyle = 'rgba(232,222,192,0.88)';
         ctx.fillRect(bx - 5, by - 12, tw2 + 10, 17);
         ctx.strokeStyle = 'rgba(126,88,28,0.48)'; ctx.strokeRect(bx - 5, by - 12, tw2 + 10, 17);
@@ -16963,6 +16925,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
       }
     }
 
+    drawDrtOwnHull(ctx, w, h);
     // ── 작도 기준 표기 ──
     ctx.fillStyle = 'rgba(60,70,55,0.75)'; ctx.font = '9.5px "Share Tech Mono", monospace';
     const tw = v.timeWindow > 0 ? (v.timeWindow / 60) + '분' : '전체';
@@ -17707,7 +17670,7 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
   }
   function renderWxBadge() {
     const wx = G.weather; if (!wx) return;
-    els.wxBadge.textContent = TT('weather.badge', { icon: (WX_ICON[wx.icon] || '·'), cond: TT(wx.cond), temp: wx.temp, wave: wx.wave });
+    { const full = TT('weather.badge', { icon: (WX_ICON[wx.icon] || '·'), cond: TT(wx.cond), temp: wx.temp, wave: wx.wave }); els.wxBadge.title = full; const q = full.split(' · '); els.wxBadge.textContent = innerWidth < 1000 ? (WX_ICON[wx.icon] || '·') + ' ' + q[q.length - 1] : [q[0], q[q.length - 1]].join(' · '); }
   }
   // 수동 기상 변경(탭하여 순환)
   /* 안드로이드에서는 손가락이 몇 픽셀만 움직여도 브라우저가 click 을 취소해
@@ -18263,13 +18226,15 @@ if (typeof module !== 'undefined') module.exports = { newGame, dist, bearing, an
       renderReplay();
       return;
     }
-    if (activeTab === 'RADAR') renderRadar();
+    if (activeTab === 'RADAR') renderRadar(); else if (innerWidth >= 1000 && innerHeight >= 560) renderRadar();
+    if (activeTab === 'RADAR') {}
     else if (activeTab === 'DRT') { if (!drtInit) { drtInit = true; applyDrtScale(); } renderDRTPlotCanvas(); syncDrtDials(); }
     else if (activeTab === 'SONAR') { renderSonar(); renderScopeMini(); }
     else if (activeTab === 'TARGET') { renderContacts(); renderTargetSignal(); renderOSC(); }
     else if (activeTab === 'PROFILE') renderProfile();
     else if (activeTab === 'HELM') renderHelm();
     else if (activeTab === 'WEAPONS') { renderWeapons(); renderHedgehogAim(); }
+    else if (activeTab === 'TRR') renderWeapons();
     else if (activeTab === 'CREW') renderCrew();
   };
 
@@ -19428,11 +19393,11 @@ window.LEARNING_CONTENT = (function () {
         step({ id: 'check_estimated_depth', objectiveKey: 'learning.lesson.T11.step.check_estimated_depth.objective', target: '#tgtPanel',
           instructionKey: 'learning.lesson.T11.step.check_estimated_depth.instruction',
           whyKey: 'learning.lesson.T11.step.check_estimated_depth.why'}),
-        step({ id: 'select_fuze_depth', objectiveKey: 'learning.lesson.T11.step.select_fuze_depth.objective', target: '#dcDepthRow',
+        step({ id: 'select_fuze_depth', objectiveKey: 'learning.lesson.T11.step.select_fuze_depth.objective', target: '#tab-weapons .depthbtns',
           instructionKey: 'learning.lesson.T11.step.select_fuze_depth.instruction',
           whyKey: 'learning.lesson.T11.step.select_fuze_depth.why',
           historyNoteKey: 'learning.lesson.T11.step.select_fuze_depth.historyNote'}),
-        step({ id: 'drop_charges', objectiveKey: 'learning.lesson.T11.step.drop_charges.objective', target: '#dcBtn',
+        step({ id: 'drop_charges', objectiveKey: 'learning.lesson.T11.step.drop_charges.objective', target: '#qaDrop',
           instructionKey: 'learning.lesson.T11.step.drop_charges.instruction',
           whyKey: 'learning.lesson.T11.step.drop_charges.why',
           hint1Key: 'learning.lesson.T11.step.drop_charges.hint1'}),
@@ -19624,10 +19589,10 @@ window.LEARNING_CONTENT = (function () {
         step({ id: 'check_trr_solution', objectiveKey: 'learning.lesson.T20.step.check_trr_solution.objective', target: '#trrFire',
           instructionKey: 'learning.lesson.T20.step.check_trr_solution.instruction',
           whyKey: 'learning.lesson.T20.step.check_trr_solution.why'}),
-        step({ id: 'set_fuze_depth', objectiveKey: 'learning.lesson.T20.step.set_fuze_depth.objective', target: '#dcDepthRow',
+        step({ id: 'set_fuze_depth', objectiveKey: 'learning.lesson.T20.step.set_fuze_depth.objective', target: '#tab-weapons .depthbtns',
           instructionKey: 'learning.lesson.T20.step.set_fuze_depth.instruction',
           whyKey: 'learning.lesson.T20.step.set_fuze_depth.why'}),
-        step({ id: 'attack', objectiveKey: 'learning.lesson.T20.step.attack.objective', target: '#dcBtn',
+        step({ id: 'attack', objectiveKey: 'learning.lesson.T20.step.attack.objective', target: '#qaDrop',
           instructionKey: 'learning.lesson.T20.step.attack.instruction',
           whyKey: 'learning.lesson.T20.step.attack.why'}),
         step({ id: 'judge_and_reacquire', objectiveKey: 'learning.lesson.T20.step.judge_and_reacquire.objective', target: '#logstrip',
@@ -20279,6 +20244,7 @@ window.LEARNING_CONTENT = (function () {
   function highlight(sel) {
     try {
       if (!sel) { spot.classList.remove('show'); return; }
+      if (window.__u32reveal) window.__u32reveal(sel);
       let t = pickVisible(sel);
       // 대상이 숨은 탭 안이면 '그 탭 버튼'을 강조한다(엉뚱한 위치를 가리키지 않게)
       if (!isVisible(t)) {
@@ -29596,12 +29562,12 @@ body.reduce-flash #trrBig .tb.fire{ animation:none; }
   const SO = document.getElementById('startOverlay');
   if (!SO) return;
   const GROUPS = [
-    { id: 'stgLearn', key: 'ui.start.group.learn', ko: '배우기',
-      want: ['#startTut', '.diffcard[data-diff="training"]', '#lrnOpenStart', '#icOpenStart', '#cutOpenStart', '#startReplay'] },
     { id: 'stgPatrol', key: 'ui.start.group.patrol', ko: '초계',
       want: ['.diffcard[data-diff="recruit"]', '.diffcard[data-diff="sailor"]',
              '.diffcard[data-diff="veteran"]', '.diffcard[data-diff="ace"]',
              '.diffcard[data-diff="wolfpack"]', '#scOpenStart'] },
+    { id: 'stgLearn', key: 'ui.start.group.learn', ko: '배우기',
+      want: ['#startTut', '.diffcard[data-diff="training"]', '#lrnOpenStart', '#icOpenStart', '#cutOpenStart', '#startReplay'] },
     { id: 'stgMake', key: 'ui.start.group.make', ko: '만들기',
       want: ['#startMod', '#startCrewStudio', '#startScenStudio'] },
     { id: 'stgSet', key: 'ui.start.group.settings', ko: '설정',
@@ -29663,5 +29629,144 @@ body.reduce-flash #trrBig .tb.fire{ animation:none; }
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v4513226cdae34746b4dedf0b4dfa099e1781791509496" integrity="sha512-ZE9pZaUXND66v380QUtch/5sE9tPFh2zg45pR2PB0CVkCtOREv2AJKkSidISWkysEuQ0EH8faUU5du78bx87UQ==" data-cf-beacon='{"version":"2024.11.0","token":"c34496c503034aa29213ee2c0f02b102","r":1}' crossorigin="anonymous"></script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"c34496c503034aa29213ee2c0f02b102","r":1,"spa":2}' crossorigin="anonymous"></script>
+<style id="v320-ui">
+/* ═══ v32.0 화면 정리 ═══
+   늘 떠 있던 여섯 줄(제목·시간압축·자동임무·침로·속력·안내)을 두 줄로 모은다. 기능은 빼지 않고 자리만 옮겼다.
+   위:  시각 · 날씨 · R-1 · 자동 · 배속 · ?       아래: PING/투하/전방 발사 · 보고 · 침로와 속력 · 탭 일곱
+   body.u32-teach(학습 카드)·u32-train(훈련)이면 배우는 부품이 다시 나온다 */
+#topbar{ height:48px; padding:3px 6px 3px 10px !important; gap:5px; justify-content:flex-start !important; }
+#titleblock, #hudVec, #tabScrollHint, .tab-more{ display:none !important; }
+#hudTimer{ font-size:17px !important; font-weight:700; color:var(--amber); }
+#topbar .u32sp{ flex:1; }
+#topbar button{ white-space:nowrap; min-height:40px; min-width:42px; margin:0; padding:0 9px; font-size:14px; border-radius:7px; }
+#topbar #wxBadge{ width:auto; max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; flex:0 1 auto; min-width:0; }
+.u32b{ background:linear-gradient(180deg,#242e36,#191f25); color:var(--paper); border:1px solid var(--steel); font-family:'Share Tech Mono',monospace; cursor:pointer; }
+.u32b.on{ border-color:var(--phosphor); color:var(--phosphor); }
+#u32Tc{ color:var(--amber); }
+#topbar .helpbtn{ width:42px; height:40px; line-height:38px; border-radius:7px; font-size:16px; display:inline-block; }
+/* 도움말은 맨 위 ? 하나 — 지금 보는 화면의 설명이 열린다 */
+.tab-panel .helpbtn, #autorow .helpbtn, .drt-corner-tools .helpbtn{ display:none !important; }
+body.u32-teach .tab-panel .helpbtn{ display:inline-block !important; }
+.hint, #drtHint{ display:none !important; }
+/* 펼침 줄 */
+#tcrow, #autorow{ display:none; padding:7px 10px !important; }
+body.u32-tc #tcrow, body.u32-auto #autorow, body.u32-train #autorow{ display:flex; }
+#autorow .autobtn{ min-height:44px; font-size:14px; } #tcrow .tcbtn{ min-height:42px; min-width:56px; font-size:14px; }
+#autorow .tclabel, #tcrow .tclabel{ font-size:12px; }
+/* 아래쪽 차례 */
+#content{ order:10; } #quickAct{ order:20; } #logstrip{ order:21; } #helmbar{ order:22; } #u32ctl{ order:23; } #tabbarWrap{ order:24; } #app > .u32last{ order:30; }
+#quickAct button{ min-height:50px !important; }
+html body #logstrip{ height:46px !important; padding:4px 10px; font-size:13px; line-height:19px; overflow:hidden; cursor:pointer; }
+#logstrip > div{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } #logstrip .lt{ font-size:11.5px; }
+html body.u32-log #logstrip{ height:150px !important; overflow-y:auto; } body.u32-log #logstrip > div{ white-space:normal; }
+#u32ctl{ flex-shrink:0; display:flex; gap:5px; padding:5px 8px; background:var(--panel2); border-top:1px solid var(--steel); }
+#u32ctl #courseStrip{ flex:1.7; display:flex !important; padding:0; background:none; border:0; gap:4px; min-width:0; }
+#u32ctl .csbtn{ min-width:46px; min-height:44px; font-size:13px; padding:0; border-radius:7px; }
+#u32ctl #csRead{ display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:17px; line-height:1.15; min-width:0; } #csRead > span[data-i18n]{ display:none; } #u32ctl #csMode{ font-size:11px; }
+#csRead .u32c{ white-space:nowrap; }
+#u32Spd{ flex:1; min-height:44px; border-radius:7px; font-size:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; } #u32Spd small{ font-size:11px; color:var(--paper-dim); }
+#helmbar{ display:none !important; } body.u32-spd #helmbar, body.u32-train #helmbar{ display:flex !important; } #helmbar .helmbtn{ min-height:50px; font-size:12.5px; }
+body.drt-expanded #u32ctl{ display:none; }
+/* 탭 */
+#tabbar{ overflow:visible !important; } #tabbar .tabbtn, #u32More{ flex:1 1 0 !important; min-width:0 !important; padding:0 !important; margin:0 !important; min-height:50px; font-size:15px !important; letter-spacing:0 !important; border-radius:0 !important; }
+#u32Sheet{ position:absolute; right:6px; bottom:calc(56px + env(safe-area-inset-bottom,0px)); z-index:40; display:none; grid-template-columns:1fr; gap:5px; width:190px; padding:7px; background:#141a1f; border:1px solid var(--steel-light); border-radius:10px; box-shadow:0 -6px 22px rgba(0,0,0,.6); }
+body.u32-more #u32Sheet{ display:grid; } #u32Sheet button{ min-height:46px !important; width:100%; border-radius:7px !important; font-size:15px !important; margin:0 !important; }
+#u32Sheet #newPatrolBtn::after{ content:attr(data-w); margin-left:7px; font-size:15px; }
+/* 음탐 — 빠른 줄의 PING 과 겹치는 것을 접고 스코프를 키운다 */
+body:not(.u32-teach):not(.u32-train) #pingBtn, body:not(.u32-teach):not(.u32-train) #scopeExpand{ display:none !important; }
+#tab-sonar canvas{ min-height:170px; } .rlabel{ font-size:11px !important; } .readbox .rval{ font-size:17px !important; } #bdiWrap .rlabel{ display:none; } #bdiHint{ font-size:12px; } .aimbtn, #passiveToggle, #contPingToggle{ min-height:46px; font-size:13px !important; padding:0 6px !important; }
+/* 전술 — 축척 여섯 단추를 －/＋ 로 */
+#drtBar{ display:none !important; } body.u32-zoom #drtBar{ display:flex !important; }
+#u32Zoom{ position:absolute; right:8px; top:8px; z-index:6; display:flex; flex-direction:column; align-items:center; gap:3px; } #u32Zoom button{ width:46px; height:44px; border-radius:8px; font-size:20px; } #u32Zoom b{ font:12px 'Share Tech Mono',monospace; color:var(--paper-dim); }
+/* TRR 탭 */
+#tab-trr{ padding:8px; gap:7px; } #tab-trr .wsection{ flex:1; min-height:0; display:flex; flex-direction:column; padding:0 !important; margin:0; border:0 !important; background:none !important; box-shadow:none !important; } #tab-trr h3{ display:none; }
+#tab-trr #trrCanvas{ height:auto; min-height:0; cursor:ew-resize; } #trrUnitHit{ width:64px !important; height:26px !important; }
+#trrPlotterStatus{ margin:7px 0 0; font-size:14px !important; text-align:center; padding:5px !important; min-height:0; } #trrStatus{ margin:6px 0 0 !important; text-align:center; font-size:12px !important; } #trrPlotterStatus.aligned{ color:var(--phosphor) !important; }
+#trrReadouts{ display:grid !important; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:7px !important; } #trrReadouts > span{ display:flex; flex-direction:column; align-items:center; background:var(--panel); border:1px solid var(--steel); border-radius:7px; padding:5px 2px; font-size:0; } #trrReadouts > span > span{ font-size:12px; } #trrReadouts b{ font-size:18px; white-space:nowrap; }
+#trrRate small{ font-size:12px; }
+/* 무장 — 큰 단추 둘은 아래 빠른 줄에 늘 있으므로 접는다 */
+body:not(.u32-teach):not(.u32-train) #dropBtn, body:not(.u32-teach):not(.u32-train) #hhBtn{ display:none !important; }
+.dcspreadbtn.active, body.theme-tactical .dcspreadbtn.active{ color:#ffd596 !important; } #u32Fuze{ color:var(--amber); }
+#tab-weapons{ gap:9px !important; padding:9px !important; } #hhAimCanvas{ max-height:150px; } #gunBtn{ min-height:46px; }
+/* 글자 — 9px 짜리를 없앤다 */
+.dim, .wrow, #contactPanel, #tgtPanel .tscell, #helmRead, .profttl{ font-size:13px !important; }
+#proflegend, .proflegend{ font-size:11.5px; } .wsection h3, .hsection h3, .osctitle, .cttitle, .tstitle, .profttl{ font-size:14.5px !important; letter-spacing:.5px !important; }
+/* 시작 화면 — 초계가 먼저, 설명은 뒤로 */
+#startOverlay .brief{ display:none; } #startOverlay #stgLearn .dd, #startOverlay #stgLearn .tsub{ display:none !important; } #startOverlay #stgLearn > *{ min-height:48px !important; }
+@media (max-width:374px){ body.u32-ltr #quickAct button{ font-size:12.5px !important; padding:0 4px; }  #topbar{ gap:3px; padding-left:7px !important; } #topbar button{ min-width:38px; padding:0 6px; font-size:13px; } #topbar #wxBadge{ max-width:78px; } #tabbar .tabbtn, #u32More{ font-size:13.5px !important; } #trrReadouts b{ font-size:16px; } #hudTimer{ font-size:15px !important; } #u32ctl .csbtn{ min-width:40px; } }
+@media (max-height:700px){ #quickAct button{ min-height:42px !important; } }
+/* PC — 전술판을 왼쪽에 늘 두고 오른쪽에 고른 화면 */
+@media (min-width:1000px) and (min-height:560px){
+  #app{ max-width:none !important; } #startOverlay > *:not(canvas){ max-width:640px; margin-left:auto; margin-right:auto; width:100%; }
+  #content{ background:#05080a; } .tab-panel{ left:56%; } #tab-radar{ left:0; opacity:1; pointer-events:auto; } body:not(.u32-solo) #tab-radar{ right:44%; border-right:1px solid var(--steel); }
+  #quickAct{ order:22; } #logstrip{ order:21; } #u32ctl{ justify-content:center; } #u32ctl #courseStrip{ flex:0 1 420px; } #u32Spd{ flex:0 1 240px; } #quickAct button{ max-width:none; }
+  body.u32-spd #helmbar{ justify-content:center; } #outcomeOverlay{ left:0; }
+  #u32Sheet{ position:static; display:contents !important; } #u32More{ display:none; } #u32Sheet .tabbtn{ flex:1 1 0; border-radius:0 !important; min-height:50px !important; } #u32Sheet button:not(.tabbtn){ width:auto; flex:0 0 auto; padding:0 16px !important; min-height:50px !important; border-radius:0 !important; }
+}
+/* 폰 가로 — 화면 왼쪽, 손잡이 오른쪽 */
+@media (max-height:500px) and (orientation:landscape){
+  #app{ max-width:none !important; display:grid !important; grid-template-columns:minmax(0,1fr) 330px; grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto auto; }
+  #topbar, #tcrow, #autorow, #quickAct, #logstrip, #helmbar, #u32ctl{ grid-column:2; } #topbar{ grid-row:1; gap:3px; } #topbar button{ min-width:38px; padding:0 6px; font-size:13px; } #hudTimer{ font-size:15px !important; } #tcrow{ grid-row:2; } #autorow{ grid-row:3; } #logstrip{ grid-row:4; height:auto !important; min-height:0; white-space:normal; } #logstrip > div{ white-space:normal !important; } #quickAct{ grid-row:5; } #helmbar{ grid-row:6; } #u32ctl{ grid-row:7; }
+  #content{ grid-column:1; grid-row:1 / 8; } #tabbarWrap{ grid-column:1 / 3; grid-row:8; } #tabbar .tabbtn, #u32More{ min-height:42px; }
+  #tab-trr .wsection{ display:grid; grid-template-columns:minmax(0,1fr) 128px; } #tab-trr #trrWrap{ grid-row:1 / 5; } #trrStatus{ margin-left:7px !important; font-size:11px !important; } #trrReadouts{ grid-template-columns:1fr; margin:0 0 0 7px !important; align-content:end; } #trrPlotterStatus{ margin:0 0 6px 7px; font-size:12.5px !important; } #trrReadouts b{ font-size:16px; }
+}
+</style>
+<script id="v320-ui-js">
+/* v32.0 화면 정리 — 원래 단추를 옮기거나 대신 눌러 줄 뿐, 판정·학습·효과음 경로는 그대로다 */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), B = document.body, W = {
+    ko: { auto: '자동', more: '더보기', np: '새 초계', trr: 'TRR' }, en: { auto: 'AUTO', more: 'MORE', np: 'New patrol', trr: 'TRR' }, ja: { auto: '自動', more: 'その他', np: '新哨戒', trr: 'TRR' } };
+  const lang = () => (window.I18N && window.I18N.lang) || 'ko', w = k => (W[lang()] || W.en)[k];
+  const mk = (tag, id, cls, html) => { const e = document.createElement(tag); if (id) e.id = id; if (cls) e.className = cls; if (html) e.innerHTML = html; if (tag === 'button') e.type = 'button'; return e; };
+  const OPEN = ['u32-tc', 'u32-auto', 'u32-spd', 'u32-more', 'u32-zoom'];
+  const only = c => { const was = c && B.classList.contains(c); OPEN.forEach(k => B.classList.remove(k)); if (c && !was) B.classList.add(c); };
+  /* ── 윗줄 ── */
+  const top = $('topbar'), timer = $('hudTimer'); top.prepend(timer);
+  const sp = mk('span', '', 'u32sp'), bA = mk('button', 'u32Auto', 'u32b'), bT = mk('button', 'u32Tc', 'u32b'), help = mk('button', 'u32Help', 'helpbtn', '?'); help.dataset.help = 'drt';
+  timer.after($('wxBadge'), $('rescueBadge'), sp, bA, bT, help);
+  bA.onclick = () => only('u32-auto');
+  /* 배속은 누를 때마다 다음 배율 */
+  bT.onclick = () => { const L = [...document.querySelectorAll('.tcbtn')], i = L.findIndex(b => b.classList.contains('active')); (L[(i + 1) % L.length] || L[0]).click(); paint(); };
+  /* ── 침로·속력 줄 ── */
+  const ctl = mk('div', 'u32ctl'), spd = mk('button', 'u32Spd', 'u32b', '<span></span><small></small>'), cs = $('courseStrip'); ctl.append(cs, spd); $('tabbarWrap').before(ctl);
+  { const cur = $('csCur'), cmd = $('csCmd'), one = mk('span', '', 'u32c'); const rd = $('csRead'), mode = $('csMode'); one.append(cur, document.createTextNode(' → '), cmd); [...rd.childNodes].forEach(n => { if (n !== mode && !(n.dataset && n.dataset.i18n)) n.remove(); }); rd.insertBefore(one, mode); }
+  spd.onclick = () => only('u32-spd'); $('helmbar').addEventListener('click', () => setTimeout(() => only(null), 120));
+  $('logstrip').addEventListener('click', () => B.classList.toggle('u32-log'));
+  /* ── 탭: TRR 을 따로 떼고, 덜 쓰는 셋은 더보기로 ── */
+  const bar = $('tabbar'), tabOf = k => bar.querySelector('[data-tab="' + k + '"]'), more = mk('button', 'u32More', 'tabbtn'), sheet = mk('div', 'u32Sheet');
+  delete more.dataset.tab; bar.append(more, sheet); sheet.append(tabOf('PROFILE'), tabOf('HELM'), tabOf('CREW'), $('newPatrolBtn')); $('newPatrolBtn').classList.add('u32b');
+  more.onclick = e => { e.stopPropagation(); only('u32-more'); }; sheet.addEventListener('click', () => only(null));
+  document.addEventListener('pointerdown', e => { if (OPEN.some(k => B.classList.contains(k)) && !teach && !e.target.closest('#tcrow,#autorow,#helmbar,#u32Sheet,#u32More,#u32Auto,#u32Tc,#u32Spd,#drtBar,.lrn-card,#lrnCard')) only(null); }, true);
+  /* ── 전술판 축척 ── */
+  const Z = mk('div', 'u32Zoom'), zi = mk('button', '', 'u32b', '＋'), zo = mk('button', '', 'u32b', '－'), zl = mk('b'); Z.append(zi, zo, zl); $('tab-radar').append(Z);
+  const zoom = d => { const L = [...document.querySelectorAll('.zoombtn')], i = L.findIndex(b => b.classList.contains('active')), n = L[Math.max(0, Math.min(L.length - 1, i + d))]; if (n) n.click(); paint(); }; zi.onclick = () => zoom(-1); zo.onclick = () => zoom(1);
+  /* ── 학습·훈련 중에는 가리키는 부품을 펼쳐 준다 ── */
+  let teach = false; const MAP = [['#tcrow', 'u32-tc'], ['.tcbtn', 'u32-tc'], ['#autorow', 'u32-auto'], ['.autobtn', 'u32-auto'], ['#helmbar', 'u32-spd'], ['.helmbtn', 'u32-spd'], ['#drtZoom', 'u32-zoom'], ['.zoombtn', 'u32-zoom'], ['PROFILE', 'u32-more'], ['HELM"', 'u32-more'], ['CREW', 'u32-more']];
+  window.__u32reveal = sel => { teach = true; B.classList.add('u32-teach'); let c = null; const el = document.querySelector(sel), p = el && el.closest('.tab-panel'), key = p && (!p.classList.contains('active') || el.offsetParent === null) ? p.dataset.tab : ''; for (const [k, v] of MAP) if (String(sel).includes(k) || (key && k.replace('"', '') === key)) { c = v; break; } OPEN.forEach(k => B.classList.toggle(k, k === c)); };
+  /* 지금 신관 심도 — 자동 폭뢰반은 네 단추에 없는 값(75m 등)도 쓴다 */
+  const fz = mk('b', 'u32Fuze'); { const h = document.querySelector('#tab-weapons .wsection h3'); if (h) h.append(' ', fz); }
+  /* ── 표시 갱신 ── */
+  const HELP = { RADAR: 'drt', DRT: 'drtPlot', SONAR: 'sonar', TARGET: 'targetsignal', TRR: 'trr', WEAPONS: 'depthcharge', PROFILE: 'profile', HELM: 'helm', CREW: 'auto' };
+  const set = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
+  function paint() {
+    const on = [...document.querySelectorAll('.autobtn')], n = on.filter(b => b.classList.contains('on')).length; set(bA, w('auto') + ' ' + n + '/' + on.length); bA.classList.toggle('on', n > 0);
+    const tc = document.querySelector('.tcbtn.active'); set(bT, tc ? '×' + tc.dataset.tc : '×1');
+    const hb = document.querySelector('.helmbtn.active'); set(spd.children[0], ($('hudSpd').textContent || '').trim()); set(spd.children[1], hb ? hb.textContent.trim() : '');
+    const z = document.querySelector('.zoombtn.active'); set(zl, z ? z.textContent.trim() : '');
+    const act = document.querySelector('.tab-panel.active'), k = act && act.dataset.tab; if (k) { help.dataset.help = HELP[k] || 'tutorial'; B.classList.toggle('u32-solo', k === 'RADAR'); }
+    const inMore = sheet.querySelector('.tabbtn.active'); more.classList.toggle('active', !!inMore); set(more.firstChild && more.firstChild.nodeType === 3 ? more : more, inMore ? (inMore.firstChild ? inMore.firstChild.textContent : w('more')) : w('more'));
+    more.style.color = sheet.querySelector('.riskdot.show') ? 'var(--danger)' : '';   /* 충돌 위험은 더보기에도 붉게 */
+    $('newPatrolBtn').dataset.w = w('np');
+    const lc = $('lrnCard'), t = !!(lc && lc.offsetParent !== null && lc.getBoundingClientRect().height > 10); if (!t && teach) { teach = false; B.classList.remove('u32-teach'); only(null); }
+    B.classList.toggle('u32-ltr', lang() !== 'ko');
+    B.classList.toggle('u32-train', !!($('trainBanner') && $('trainBanner').classList.contains('show')));
+    try { set(fz, G.weapons.dcArmDepth + 'm'); } catch (e) {}
+    /* 한글 제목 뒤에 겹쳐 붙은 영어 */
+    if (lang() === 'ko') document.querySelectorAll('.tab-panel h3 [data-i18n], .osctitle, .cttitle [data-i18n], .tstitle, .profttl [data-i18n], #startOverlay .dt').forEach(e => { if (/ \([A-Z][A-Z ]+\)$/.test(e.textContent) && !e.children.length) e.textContent = e.textContent.replace(/ \([A-Z][A-Z ]+\)$/, ''); });
+  }
+  setInterval(paint, 200); paint();
+})();
+</script>
 </body>
 </html>
