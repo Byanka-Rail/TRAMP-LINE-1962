@@ -13,10 +13,19 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
-/** ASDIC HUNTER 한 장짜리 HTML 을 그대로 띄우는 WebView 껍데기. 게임 파일은 assets/index.html. */
+import java.io.File;
+import java.io.IOException;
+
+/** ASDIC HUNTER 한 장짜리 HTML 을 그대로 띄우는 WebView 껍데기. 게임 파일의 보관과 갱신은 GameContent. */
 public class MainActivity extends Activity {
+    // main 에 올라간 게임 파일을 본다. main 에 병합하면 깔린 앱이 다음에 켜질 때 받아 간다.
+    private static final String GAME_URL =
+            "https://raw.githubusercontent.com/Byanka-Rail/TRAMP-LINE-1962/main/asdic-hunter/index.html";
+
     private WebView web;
+    private GameContent content;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -54,8 +63,40 @@ public class MainActivity extends Activity {
 
         setContentView(web);
         hideBars();
-        if (saved != null) web.restoreState(saved);
-        else web.loadUrl("file:///android_asset/index.html");
+        content = new GameContent(new File(getFilesDir(), "web"),
+                () -> getAssets().open("index.html"), GAME_URL);
+        loadGame();
+        new Thread(this::checkUpdate).start();
+    }
+
+    private void loadGame() {
+        String url;
+        try { url = Uri.fromFile(content.prepare()).toString(); }
+        catch (IOException e) { url = "file:///android_asset/index.html"; } // 저장 공간이 없어도 게임은 켜진다
+        web.loadUrl(url);
+    }
+
+    /** 뒤에서 조용히 확인한다. 진행 중인 작전이 날아가지 않게 마음대로 다시 띄우지 않는다. */
+    private void checkUpdate() {
+        String found;
+        try { found = content.fetch(); }
+        catch (Exception e) { toast("업데이트를 확인하지 못했습니다"); return; }
+        if (found == null) { toast("v" + content.current() + " 최신판입니다"); return; }
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
+            new AlertDialog.Builder(this)
+                    .setTitle("새 판 v" + found)
+                    .setMessage("업데이트를 받았습니다. 지금 적용하면 게임을 다시 불러오며, 진행 중인 작전은 끝납니다.")
+                    .setPositiveButton("지금 적용", (d, w) -> loadGame())
+                    .setNegativeButton("다음에 켤 때", null)
+                    .show();
+        });
+    }
+
+    private void toast(String msg) {
+        runOnUiThread(() -> {
+            if (!isFinishing() && !isDestroyed()) Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+        });
     }
 
     @SuppressWarnings("deprecation")
@@ -72,12 +113,6 @@ public class MainActivity extends Activity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) hideBars();
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        web.saveState(out);
     }
 
     @Override

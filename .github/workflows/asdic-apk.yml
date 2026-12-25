@@ -45,7 +45,12 @@ jobs:
 
       # 같은 폴더의 최신 게임 파일을 APK 에 넣는다
       - name: Bundle game
-        run: cp ../index.html app/src/main/assets/index.html
+        run: |
+          # 앱은 게임 파일 맨 위 BUILD 주석의 판 번호로 업데이트를 판단한다. 앱 판 번호와 다르면 멈춘다.
+          VN=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          GAME=$(head -n 5 ../index.html | grep -oP 'BUILD:\s*ASDIC HUNTER v\K[0-9.]+' | sed -n 1p)
+          test "$VN" = "$GAME" || { echo "판 번호가 다릅니다: 앱 $VN, 게임 $GAME"; exit 1; }
+          cp ../index.html app/src/main/assets/index.html
 
       - name: Build APK
         run: gradle --no-daemon assembleDebug --stacktrace
