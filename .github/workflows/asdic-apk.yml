@@ -67,3 +67,29 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "ASDIC_HUNTER_${VN}.apk"
           gh release delete "$TAG" -y --cleanup-tag || true
           gh release create "$TAG" "ASDIC_HUNTER_${VN}.apk" --target "$GITHUB_SHA" --title "ASDIC HUNTER 앱 ${VN}" --notes "ASDIC HUNTER 안드로이드 앱 ${VN} (WebView). 폰에서 APK 를 받아 설치하세요." --latest=false
+
+      # 위의 릴리스가 성공했을 때만 여기까지 온다. 어느 브랜치에서든 목록만 만들고 지우지 않는다.
+      - name: List old APK releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VN=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          # 새 릴리스에 APK 가 실제로 붙어 있는지 확인한다
+          gh release view "asdic-apk-v${VN}" --json assets --jq '.assets[].name' | grep -Fx "ASDIC_HUNTER_${VN}.apk"
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags.txt"
+          bash "$GITHUB_WORKSPACE/.github/scripts/asdic-old-releases.sh" "$VN" < "$RUNNER_TEMP/tags.txt" > "$RUNNER_TEMP/old-tags.txt"
+          echo "정리 대상 (실제 삭제는 main 에서만):"
+          cat "$RUNNER_TEMP/old-tags.txt"
+
+      # 삭제는 되돌릴 수 없으므로 main 에서만 한다. TRAMP LINE 릴리스는 목록에 들어가지 않는다.
+      - name: Delete old APK releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          while IFS= read -r TAG; do
+            echo "delete $TAG"
+            gh release delete "$TAG" -y --cleanup-tag < /dev/null
+          done < "$RUNNER_TEMP/old-tags.txt"
