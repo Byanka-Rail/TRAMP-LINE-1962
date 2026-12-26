@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -16,7 +18,12 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 /** ASDIC HUNTER 한 장짜리 HTML 을 그대로 띄우는 WebView 껍데기. 게임 파일의 보관과 갱신은 GameContent. */
 public class MainActivity extends Activity {
@@ -24,7 +31,10 @@ public class MainActivity extends Activity {
     private static final String GAME_URL =
             "https://raw.githubusercontent.com/Byanka-Rail/TRAMP-LINE-1962/main/asdic-hunter/index.html";
 
+    private static final int REQ_SAVE = 1, REQ_PICK = 2;
+
     private WebView web;
+    private ValueCallback<Uri[]> fileCallback;
     private GameContent content;
 
     @Override
@@ -46,7 +56,28 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setTextZoom(100);                    // 시스템 글꼴 크기 때문에 화면이 깨지지 않게
 
-        web.setWebChromeClient(new WebChromeClient());
+        web.addJavascriptInterface(new AppBridge(), "AsdicApp");
+        web.setWebChromeClient(new WebChromeClient() {
+            /* 기록과 팩 파일 고르기 */
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = cb;
+                try {
+                    Intent i = params.createIntent();
+                    // ".json" 같은 확장자는 파일 형식 이름이 아니라서 고르개가 안 열린다. 모든 파일로 연다.
+                    String type = i.getType();
+                    if (type == null || !type.contains("/") || type.contains("json")) i.setType("*/*");
+                    i.removeExtra(Intent.EXTRA_MIME_TYPES);
+                    startActivityForResult(i, REQ_PICK);
+                    return true;
+                } catch (Exception e) {
+                    fileCallback = null;
+                    toast("파일을 고를 앱이 없습니다");
+                    return false;
+                }
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
@@ -55,6 +86,10 @@ public class MainActivity extends Activity {
                 if ("http".equals(sch) || "https".equals(sch)) {
                     // 게임 밖 링크는 브라우저로
                     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+                    return true;
+                }
+                if ("mailto".equals(sch)) {
+                    try { startActivity(new Intent(Intent.ACTION_SENDTO, u)); } catch (Exception ignored) {}
                     return true;
                 }
                 return false;
@@ -67,6 +102,43 @@ public class MainActivity extends Activity {
                 () -> getAssets().open("index.html"), GAME_URL);
         loadGame();
         new Thread(this::checkUpdate).start();
+    }
+
+    /** 게임이 부르는 앱 기능. 이것이 있으면 게임은 새 앱으로 안다. */
+    public class AppBridge {
+        @JavascriptInterface public void saveFile(String name, String text) {
+            // 저장할 곳을 고르는 동안 앱이 메모리에서 내려가도 내용이 남게 파일로 둔다
+            try (OutputStream out = new FileOutputStream(saveTemp())) { out.write(text.getBytes(StandardCharsets.UTF_8)); }
+            catch (IOException e) { toast("기록을 저장하지 못했습니다"); return; }
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/json");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                try { startActivityForResult(i, REQ_SAVE); }
+                catch (Exception e) { toast("파일을 저장할 앱이 없습니다"); }
+            });
+        }
+    }
+
+    private File saveTemp() { return new File(getCacheDir(), "save.tmp.json"); }
+
+    @Override
+    protected void onActivityResult(int req, int result, Intent data) {
+        super.onActivityResult(req, result, data);
+        if (req == REQ_PICK) {
+            if (fileCallback != null) fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            fileCallback = null;
+        } else if (req == REQ_SAVE && result == RESULT_OK && data != null && data.getData() != null) {
+            try (InputStream in = new FileInputStream(saveTemp());
+                 OutputStream out = getContentResolver().openOutputStream(data.getData())) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                out.flush();
+                toast("기록을 저장했습니다");
+            } catch (Exception e) { toast("기록을 저장하지 못했습니다"); }
+        }
     }
 
     private void loadGame() {

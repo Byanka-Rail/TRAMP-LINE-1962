@@ -1,0 +1,33 @@
+name: Clean up old ASDIC HUNTER releases
+
+# 새 ASDIC HUNTER APK 를 릴리스에 올리면 이전 asdic-apk-v* 릴리스를 지운다. TRAMP LINE 릴리스는 목록에 들어가지 않는다.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    if: startsWith(github.event.release.tag_name, 'asdic-apk-v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Delete old APK releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          VN="${TAG#asdic-apk-v}"
+          # 새 릴리스에 APK 가 실제로 붙어 있을 때만 지운다
+          gh release view "$TAG" --json assets --jq '.assets[].name' | grep -E '\.apk$'
+          gh release list --limit 1000 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags.txt"
+          bash .github/scripts/asdic-old-releases.sh "$VN" < "$RUNNER_TEMP/tags.txt" > "$RUNNER_TEMP/old-tags.txt"
+          while IFS= read -r OLD; do
+            echo "delete $OLD"
+            gh release delete "$OLD" -y --cleanup-tag < /dev/null
+          done < "$RUNNER_TEMP/old-tags.txt"

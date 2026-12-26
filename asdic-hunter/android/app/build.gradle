@@ -10,25 +10,28 @@ android {
         applicationId 'com.byankarail.asdic'
         minSdk 26
         targetSdk 35
-        versionCode 3306
-        versionName '33.6'
+        versionCode 3307
+        versionName '33.7'
     }
 
-    // 개인 설치용 고정 서명 키 — 키가 바뀌면 덮어쓰기 설치가 막힌다. Play Store 배포용으로 쓰지 말 것.
+    // 배포용 서명 키. 키와 비밀번호는 저장소에 두지 않고 빌드할 때 환경 변수로만 건넨다.
+    // ASDIC_KEYSTORE(키 파일 경로), ASDIC_KEYSTORE_PASSWORD
+    def keyFile = System.getenv('ASDIC_KEYSTORE')
     signingConfigs {
-        sideload {
-            storeFile file('asdic-sideload.keystore')
-            storePassword 'asdichunter'
-            keyAlias 'asdichunter'
-            keyPassword 'asdichunter'
+        if (keyFile) {
+            release {
+                storeFile file(keyFile)
+                storePassword System.getenv('ASDIC_KEYSTORE_PASSWORD')
+                keyAlias 'asdichunter'
+                keyPassword System.getenv('ASDIC_KEYSTORE_PASSWORD')
+            }
         }
     }
 
     buildTypes {
-        debug { signingConfig signingConfigs.sideload }
         release {
-            signingConfig signingConfigs.sideload
             minifyEnabled false
+            if (keyFile) signingConfig signingConfigs.release
         }
     }
 
