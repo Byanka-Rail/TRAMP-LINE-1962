@@ -1,8 +1,8 @@
 {
-  "version": "4.3.1",
-  "build": 4003001,
-  "file": "TRAMP_LINE_1962_v4.3.1.html",
-  "sha256": "1d5d5a51bc52c90d9a52f846b09d860cbc3fa8a8c9328316299b8fa7aa01e501",
-  "notes": "TRAMP LINE 1962 v4.3.1",
+  "version": "4.3.2",
+  "build": 4003002,
+  "file": "TRAMP_LINE_1962_v4.3.2.html",
+  "sha256": "78f3d38f40a65ca7e011f0b399f06c9dadd33dd936982e25d1463a44c3b31d75",
+  "notes": "TRAMP LINE 1962 v4.3.2",
   "mandatory": false
 }
